@@ -4,8 +4,9 @@
   sync.py push <dir of role .json files> [config.json]   send the roles to the app; prints what to carry back
   sync.py ack <role id> [<role id> ...]                   those changes were carried back
   sync.py file <32-hex id> <path>                         upload one packet file under the id the roles point at
+  sync.py src <dir>                                       write the app's own code into <dir>, to rebuild it from
 """
-import json, mimetypes, os, sys, urllib.request, urllib.error
+import base64, json, mimetypes, os, sys, urllib.request, urllib.error
 
 SITE = os.environ.get("JP_SITE", "").rstrip("/")
 KEY = os.environ.get("JP_KEY", "")            # the app key, if you have it
@@ -51,6 +52,19 @@ def main(a):
             ctype = "text/markdown"
         with open(a[2], "rb") as f:
             print(json.dumps(call("/api/asset?id=" + a[1], f.read(), ctype)))
+    elif len(a) == 2 and a[0] == "src":
+        got = call("/api/sync/src", {}).get("files", {})
+        root = os.path.realpath(a[1])
+        for rel, b64 in got.items():
+            dest = os.path.realpath(os.path.join(root, rel))
+            if not dest.startswith(root + os.sep):  # a path that climbs out of <dir> is never written
+                sys.exit("sync failed: bad path in the code bundle")
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            with open(dest, "wb") as f:
+                f.write(base64.b64decode(b64))
+        if "scripts/build.mjs" not in got:
+            sys.exit("sync failed: the app sent no code")
+        print(json.dumps({"files": len(got)}))
     else:
         sys.exit(__doc__)
 

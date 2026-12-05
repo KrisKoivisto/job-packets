@@ -3,7 +3,7 @@
 //
 // The Claude page marks everything private (company lists, logo ids, contacts, note drafts, closed postings) with
 //   /*@private*/ ... /*@/private*/
-// This repo is public and the app's index.html is served without the key, so the build lifts every marked block
+// The app's index.html is served without the key, so the build lifts every marked block
 // out into seed/config.json (not committed). The refresh run sends that file to the app's own database, where it
 // sits behind the key, and the app loads it from there.
 //
@@ -164,4 +164,13 @@ mkdirSync(new URL("seed/", root), { recursive: true });
 writeFileSync(new URL("seed/config.json", root), JSON.stringify(config, null, 1));
 mkdirSync(new URL("public/", root), { recursive: true });
 writeFileSync(new URL("public/index.html", root), html);
+
+/* ---- the code, packed ---- */
+// The refresh run rebuilds and redeploys the app, but it can't open the repo (private; that run has no GitHub login).
+// So every deploy carries its own code: netlify/functions/sync.mjs hands this file to the refresh key at /api/sync/src.
+// Everything a rebuild and a deploy need, and nothing the build makes itself (public/index.html, seed/).
+const pack = {};
+for (const f of ["package.json", "package-lock.json", "netlify.toml", "scripts/build.mjs", "src/runtime.js", ...walk("netlify/"), ...walk("public/")]) pack[f] = readFileSync(new URL(f, root)).toString("base64");
+mkdirSync(new URL(".bundle/", root), { recursive: true });
+writeFileSync(new URL(".bundle/src.mjs", root), "export default " + JSON.stringify(pack) + ";\n");
 console.log(JSON.stringify({ build: stamp, lifted: names, logoKeys: config.keys.length }));

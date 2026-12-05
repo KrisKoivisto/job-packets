@@ -4,7 +4,7 @@
 <!-- Built by scripts/build.mjs from the Job Packets page in Claude. Edit that page or src/runtime.js, not this file. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="jp-build" content="16d708463d4e68d5">
+<meta name="jp-build" content="f10b8264c9d05f54">
 <title>Job Packets</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -73,7 +73,7 @@ h1{font-weight:800;font-size:clamp(24px,3.4vw,32px);line-height:1.05;letter-spac
 .pill.lo{color:light-dark(#14532d,#b7ebc9)}.pill.hi{color:light-dark(#fff,#052e14)}.pill.none{background:var(--tint);color:var(--soft)}
 .racts{display:flex;gap:6px}
 .rowcard{padding:4px 12px 12px 36px}
-@media(max-width:640px){.row{grid-template-columns:12px 28px minmax(0,1fr) auto}.racts{display:none}.rowcard{padding-left:12px}}
+@media(max-width:640px){.row{grid-template-columns:12px 28px minmax(0,1fr) auto auto;gap:8px}.racts>:not(.x){display:none}.rowcard{padding-left:12px}}
 .contact{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;line-height:1.3;padding:4px 8px;border-radius:7px;border:1px solid var(--ink);width:fit-content;max-width:100%;color:inherit;text-decoration:none}
 .contact:hover{background:var(--chip)}
 .contact .li{flex:none;font:normal 800 10px/1 system-ui,sans-serif;color:#fff;background:#0a66c2;border-radius:3px;padding:2px 3px}
@@ -144,6 +144,8 @@ h1{font-weight:800;font-size:clamp(24px,3.4vw,32px);line-height:1.05;letter-spac
 .sm{font-weight:600;font-size:12px;background:none;border:1px solid var(--line);border-radius:99px;padding:4px 11px;min-height:32px;text-decoration:none;display:inline-flex;align-items:center}
 .sm:hover{border-color:var(--ink)}
 .sm.mark{border-color:var(--ink)}
+.sm.skip{color:var(--soft)}.sm.skip:hover{color:var(--ink);border-color:var(--ink)}.sm.skip.x{padding:4px 9px}
+.card.skipped{opacity:.55}.card.skipped:hover{opacity:1}
 .sm.mark:hover,.sm.go:hover{background:var(--ink);color:var(--bg)}
 .sm.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sm[disabled]{opacity:.45;cursor:default}
@@ -421,6 +423,7 @@ const pausedName = r => { const m = String(r.company||'').match(PAUSED); if (!m)
 /* liveness check: every open role's posting opened Dec 3; these had closed */
 let CHECKED = '', PATCHES = {}, CLOSED = {};
 const isApplied = r => r.status === 'Applied';
+const isSkipped = r => r.status === 'Skipped';
 const rawOpen = r => (r.status || 'Not applied') === 'Not applied';
 const isOpen = r => rawOpen(r) && !CLOSED[r._id];
 const isPaused = r => isOpen(r) && !!pausedName(r);
@@ -460,6 +463,7 @@ function nextStep(r){
     if (c.followUp) return {k:'follow', t:`Follow up${c.name ? ' with ' + c.name + (c.title ? ', ' + c.title : '') : ''}. ${c.followUp}`};
     return {k:'wait', t:'Nothing to do. Waiting to hear back.'};
   }
+  if (isSkipped(r)) return {k:'wait', t:'Skipped. It stays off your feed and the job runs won\'t bring it back.'};
   if (r.todo) return {k:'finish', t:r.todo};
   if (isPaused(r)) return {k:'paused', t:'Amazon is on hold until about May 2027 (assessment).'};
   return {k:'send', t:'Not sent yet. Packet is ready: tap Apply, upload the PDFs, paste the answers.'};
@@ -507,7 +511,7 @@ function passes(r, skip){
   if (F.deadlineOnly && !deadline(r)) return false;
   return true;
 }
-const inView = r => F.view === 'applied' ? isApplied(r) : F.view === 'all' ? (isApplied(r) || isOpen(r)) : isOpen(r);
+const inView = r => F.view === 'applied' ? isApplied(r) : F.view === 'all' ? (isApplied(r) || isOpen(r) || isSkipped(r)) : isOpen(r);
 
 const PERSON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
 const cName = c => (c && !c.left && String(c.name || '').trim()) || '';
@@ -529,7 +533,7 @@ function contactChip(c, r){
 const dlBtn = (r, i, label, cls) => { const f = files(r)[i]; return f ? `<a class="${cls}" href="${esc(f.url)}" target="_blank" rel="noopener" data-dl="${esc(r._id)}" data-i="${i}">${esc(label)}</a>` : ''; };
 
 function card(r){
-  const applied = isApplied(r), paused = isPaused(r), id = r._id, opened = openIds.has(id), gold = isGolden(r);
+  const applied = isApplied(r), skipped = isSkipped(r), paused = isPaused(r), id = r._id, opened = openIds.has(id), gold = isGolden(r);
   const fs = files(r), apply = safeUrl(r.applyUrl), hurdles = Array.isArray(r.hurdles) ? r.hurdles : [], c = followOf(r);
   const dl = deadline(r);
   const tags = [
@@ -539,7 +543,8 @@ function card(r){
     applied && c.followUp ? '<span class="tag new">Follow up</span>' : '',
     !applied && isNew(r.built) ? '<span class="tag new">New</span>' : '',
     !applied && dl ? `<span class="tag">Closes ${esc(dl)}</span>` : '',
-    paused ? '<span class="tag soft">On hold</span>' : ''
+    paused ? '<span class="tag soft">On hold</span>' : '',
+    skipped ? `<span class="tag soft">Skipped${r.skipDate ? ' ' + esc(short(r.skipDate)) : ''}</span>` : ''
   ].join('');
   const more = !opened ? '' : `<div class="more">
       ${paused ? `<h3>On hold</h3><p>Amazon is on hold until about May 2027 because of the assessment.</p>` : ''}
@@ -560,7 +565,7 @@ function card(r){
     </div>`;
   const meta = [r.industry, r.size, (r.workMode || []).filter(m => m !== 'Not stated').join(' / ')].filter(Boolean).map(esc).join(' · ');
   const n = nextStep(r);
-  return `<article class="card${paused ? ' paused' : ''}${gold ? ' gold' : ''}" id="c-${esc(id)}">
+  return `<article class="card${paused ? ' paused' : ''}${gold ? ' gold' : ''}${skipped ? ' skipped' : ''}" id="c-${esc(id)}">
     ${heat(r.score)}
     <div class="body">
       <div class="head">${logo(r)}<div>
@@ -575,8 +580,9 @@ function card(r){
       <div class="btns">
         <button class="sm exp" data-id="${esc(id)}" aria-expanded="${opened}">${opened ? 'Close' : 'Expand'}</button>
         ${dlBtn(r, 0, 'Packet', 'sm')}
-        ${!applied && apply ? `<a class="sm go" href="${esc(apply)}" target="_blank" rel="noopener">Apply</a>` : ''}
-        <button class="sm mark" data-mark="${esc(id)}" data-to="${applied ? 'open' : 'applied'}" ${DB && !busy.has(id) ? '' : 'disabled'}>${applied ? 'Undo applied' : 'Mark applied'}</button>
+        ${!applied && !skipped && apply ? `<a class="sm go" href="${esc(apply)}" target="_blank" rel="noopener">Apply</a>` : ''}
+        ${skipped ? '' : `<button class="sm mark" data-mark="${esc(id)}" data-to="${applied ? 'open' : 'applied'}" ${DB && !busy.has(id) ? '' : 'disabled'}>${applied ? 'Undo applied' : 'Mark applied'}</button>`}
+        ${applied ? '' : `<button class="sm skip" data-mark="${esc(id)}" data-to="${skipped ? 'open' : 'skip'}" title="${skipped ? 'Put it back on your feed' : 'Not interested. Take it off your feed'}" ${DB && !busy.has(id) ? '' : 'disabled'}>${skipped ? 'Unskip' : 'Skip'}</button>`}
       </div>
     </div>${more}
   </article>`;
@@ -601,7 +607,7 @@ function row(it){
       ${logo(r, 32)}
       <div class="what"><div class="co">${esc(r.company)} <small>${esc(r.role)}</small></div><div class="why">${(cName(followOf(r)) ? `<a class="rc" href="${esc(liUrl(followOf(r), r))}" target="_blank" rel="noopener" title="Open on LinkedIn">${PERSON} ${esc(cName(followOf(r)))}</a> · ` : '')}${it.reason}</div></div>
       ${pill(r.score)}
-      <div class="racts">${dlBtn(r, 0, 'Packet', 'sm')}${isOpen(r) && apply ? `<a class="sm go" href="${esc(apply)}" target="_blank" rel="noopener">Apply</a>` : ''}</div>
+      <div class="racts">${dlBtn(r, 0, 'Packet', 'sm')}${isOpen(r) && apply ? `<a class="sm go" href="${esc(apply)}" target="_blank" rel="noopener">Apply</a>` : ''}${isOpen(r) ? `<button class="sm skip x" data-mark="${esc(id)}" data-to="skip" title="Skip: take it off your feed" aria-label="Skip ${esc(r.company)}" ${DB && !busy.has(id) ? '' : 'disabled'}>✕</button>` : ''}</div>
     </div>
     ${opened ? `<div class="rowcard">${card(r)}</div>` : ''}
   </div>`;
@@ -723,14 +729,14 @@ function toast(msg, undo){
 }
 async function setApplied(id, to){
   const r = roles.find(x => x._id === id); if (!r || !DB || busy.has(id)) return;
-  const prev = {status: r.status || 'Not applied', appliedDate: r.appliedDate || ''};
-  const back = prev.status === 'Applied' ? 'applied' : 'open';
-  const patch = to === 'applied' ? {status:'Applied', appliedDate: ymd(new Date())} : to === 'dead' ? {status:'Dead', deadDate: ymd(new Date())} : {status:'Not applied', appliedDate:''};
+  const prev = {status: r.status || 'Not applied', appliedDate: r.appliedDate || '', skipDate: r.skipDate || ''};
+  const back = prev.status === 'Applied' ? 'applied' : prev.status === 'Skipped' ? 'skip' : 'open';
+  const patch = to === 'applied' ? {status:'Applied', appliedDate: ymd(new Date())} : to === 'dead' ? {status:'Dead', deadDate: ymd(new Date())} : to === 'skip' ? {status:'Skipped', skipDate: ymd(new Date())} : {status:'Not applied', appliedDate:'', skipDate:''};
   patch.updatedAt = new Date().toISOString();
   Object.assign(r, patch); busy.add(id); render();
   try {
     await DB.collection('roles').doc(id).update(patch);
-    toast(to === 'applied' ? `${r.company} logged as applied` : to === 'dead' ? `${r.company} marked closed` : `${r.company} moved back to Not applied`, {id, to: back});
+    toast(to === 'applied' ? `${r.company} logged as applied` : to === 'dead' ? `${r.company} marked closed` : to === 'skip' ? `${r.company} skipped` : prev.status === 'Skipped' ? `${r.company} is back on your feed` : `${r.company} moved back to Not applied`, {id, to: back});
   } catch (e) {
     Object.assign(r, prev); toast("Couldn't save that. Try again.");
   }

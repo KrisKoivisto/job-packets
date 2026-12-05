@@ -12,8 +12,8 @@ export function authed(req) {
   return !!env("JP_KEY") && key === env("JP_KEY");
 }
 
-// The refresh run gets a second, weaker key. It can send roles and files in, and nothing else:
-// it can't read the board or open a packet.
+// The refresh run gets a second, weaker key. It can send roles and files in and fetch the app's own code
+// (to rebuild it), and nothing else: it can't read the board or open a packet.
 export function syncAuthed(req) {
   const key = req.headers.get("x-jp-sync") || "";
   return authed(req) || (!!env("JP_SYNC_KEY") && key === env("JP_SYNC_KEY"));
