@@ -3,9 +3,6 @@
 Kris's job-hunt board as a real app: its own icon, opens full screen, no Claude bar. Same board as the
 [Job Packets page in Claude](https://claude.ai/artifact/NjoEEKX8JRkEkUy27fJioG), running on its own server.
 
-> **Stopgap home.** This folder is parked in the OG repo because a new repo couldn't be created from the
-> cloud session. It belongs in its own private `job-packets` repo. Move it there, then delete it here.
-
 ## What's where
 
 | Path | What it is |
@@ -17,7 +14,7 @@ Kris's job-hunt board as a real app: its own icon, opens full screen, no Claude 
 | `netlify/functions/asset.mjs` | Packet files and the logo sheet. `GET /_blob/:id`, `POST /api/asset` |
 | `netlify/functions/sync.mjs` | Brings in new roles from the Claude page and hands back anything marked in the app. `POST /api/sync` |
 | `public/tools/sync.py` | Small helper the sync run uses. Holds no secrets. |
-| `seed/` | Not committed. Company lists the build lifts out of the page so they stay out of this public repo. |
+| `seed/` | Not committed. Company lists the build lifts out of the page so they stay out of the repo. |
 
 ## How it's locked
 
@@ -54,4 +51,4 @@ Logos and packet files are `/_blob/` links. The app sets a `jp_k` cookie so they
 Netlify. Publish folder `public`, functions in `netlify/functions`, data in Netlify Blobs
 (`jp-db`, `jp-files`). One environment variable: `JP_KEY`. Live at job-packets-kk.netlify.app.
 
-Deploy from this folder: `netlify deploy --prod --no-build --site job-packets-kk --dir public --functions netlify/functions`
+Deploy from the repo root: `netlify deploy --prod --no-build --site job-packets-kk --dir public --functions netlify/functions`
