@@ -15,6 +15,7 @@ Kris's job-hunt board as a real app: its own icon, opens full screen, no Claude 
 | `netlify/functions/sync.mjs` | Brings in new roles from the Claude page and hands back anything marked in the app. `POST /api/sync` |
 | `public/tools/sync.py` | Small helper the sync run uses. Holds no secrets. |
 | `seed/` | Not committed. Company lists the build lifts out of the page so they stay out of the repo. |
+| `.bundle/` | Not committed. The code, packed by the build, so each deploy carries its own. The refresh run can't open this private repo; it asks the app for it (`POST /api/sync/src`, refresh key). |
 
 ## How it's locked
 
@@ -38,7 +39,7 @@ public file. It stamps the page with `<meta name="jp-build">`, a hash of the pag
 The job runs still write to the Claude page. Every 3 hours the refresh task:
 
 1. Exports the page's `roles` to a folder of JSON files.
-2. Reads the page itself and runs the build.
+2. Gets the app's code from the app (`sync.py src <dir>`), reads the page itself and runs the build.
 3. `sync.py push <folder> seed/config.json`: roles and private config into the app.
 4. Carries each `writeback` (taps made in the app) back to the page, then `sync.py ack <id>`.
 5. Copies each `missingFiles` id (packet PDFs, logos) from the page with `sync.py file <id> <path>`.
@@ -51,4 +52,4 @@ Logos and packet files are `/_blob/` links. The app sets a `jp_k` cookie so they
 Netlify. Publish folder `public`, functions in `netlify/functions`, data in Netlify Blobs
 (`jp-db`, `jp-files`). One environment variable: `JP_KEY`. Live at job-packets-kk.netlify.app.
 
-Deploy from the repo root: `netlify deploy --prod --no-build --site job-packets-kk --dir public --functions netlify/functions`
+Run the build first (it also packs `.bundle/`, which the sync function needs). Deploy from the repo root: `netlify deploy --prod --no-build --site job-packets-kk --dir public --functions netlify/functions`

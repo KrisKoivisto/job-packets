@@ -2,15 +2,19 @@
 // POST /api/sync      { roles: [{ id, data }], config? }  -> { rev, roles, added, removed, writeback: [{ id, patch }], missingFiles: [id] }
 //   The roles sent replace the board. A change made in the app that hasn't been carried back yet stays on top.
 // POST /api/sync/ack  { ids: [...] }                       -> { rev }   those changes have been carried back
+// POST /api/sync/src  {}                                   -> { files: { "<path>": "<base64>" } }   this deploy's own code
+//   The refresh run rebuilds the app from it. It can't open the repo, so the app carries its code (scripts/build.mjs packs it).
 import { json, syncAuthed, readState, writeState, files, OK_ID } from "../lib/jp.mjs";
+import pack from "../../.bundle/src.mjs";
 
-export const config = { path: ["/api/sync", "/api/sync/ack"] };
+export const config = { path: ["/api/sync", "/api/sync/ack", "/api/sync/src"] };
 
 const blobIds = v => [...JSON.stringify(v || "").matchAll(/\/_blob\/([0-9a-f]{32})/g)].map(m => m[1]);
 
 export default async req => {
   if (!syncAuthed(req)) return json({ error: "Not allowed." }, 403);
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  if (new URL(req.url).pathname.endsWith("/src")) return json({ files: pack });
   const body = await req.json().catch(() => ({}));
   const state = await readState();
 
