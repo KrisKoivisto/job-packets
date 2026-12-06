@@ -110,7 +110,7 @@ document.write('<link rel="manifest" href="'+(k?"/api/manifest?k="+encodeURIComp
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 `;
 const shellCss = `
 /* app shell: the status bar sits on a dark band in both themes, and nothing hides under the notch or home bar */
