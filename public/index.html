@@ -4,7 +4,7 @@
 <!-- Built by scripts/build.mjs from the Job Packets page in Claude. Edit that page or src/runtime.js, not this file. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="jp-build" content="f10b8264c9d05f54">
+<meta name="jp-build" content="eca81d0169d3fa1a">
 <title>Job Packets</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27,7 +27,7 @@ document.write('<link rel="manifest" href="'+(k?"/api/manifest?k="+encodeURIComp
    IDEA: a recruiter's card wall with a "do now" strip pinned to the top
    PICTURE: the Do now strip above the fold, then compact cards with a green match strip
    COLOUR and TYPE: black ink on white (night: white on near-black), greens for score, one gold pulse; Libre Franklin
-   LAYOUT: one scroll on Home: Do now, Ready to send, Follow up, Claude applied; filters folded */
+   LAYOUT: one scroll on Home: Do now (Apply / Contact / Other tabs, match score first on each row), The rest, Follow up, Claude applied; filters folded */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#111312);--card:light-dark(#ffffff,#1a1c1b);--ink:light-dark(#111,#f1f2f1);--soft:light-dark(#5c605e,#9ca19e);--line:light-dark(#e2e4e3,#2c302e);--tint:light-dark(#f5f6f5,#161817);--chip:light-dark(#fff,#1d201e);--gold:#f2b705;--goldbg:light-dark(#fff8e1,#2a2410)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -39,7 +39,7 @@ a{color:inherit}
 .wrap{max-width:1280px;margin:0 auto;padding:clamp(14px,2.5vw,28px) max(3vw,12px) 72px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .seg{display:flex;gap:3px;background:var(--tint);border:1px solid var(--line);border-radius:99px;padding:3px;overflow-x:auto;max-width:100%}
-.seg button{border:0;background:none;border-radius:99px;padding:6px 13px;font-weight:600;font-size:13px;white-space:nowrap;min-height:34px;color:var(--soft);display:inline-flex;align-items:center;gap:6px}
+.seg button{flex:none;border:0;background:none;border-radius:99px;padding:6px 13px;font-weight:600;font-size:13px;white-space:nowrap;min-height:34px;color:var(--soft);display:inline-flex;align-items:center;gap:6px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg .n{font-size:11px;font-weight:800;background:var(--gold);color:#1b1500;border-radius:99px;padding:0 6px;line-height:17px}
 .ghostbtn{font-weight:600;font-size:13px;background:none;border:1.5px solid var(--ink);border-radius:99px;padding:5px 15px;min-height:34px}
@@ -47,18 +47,29 @@ a{color:inherit}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;margin:12px 0 4px}
 h1{font-weight:800;font-size:clamp(24px,3.4vw,32px);line-height:1.05;letter-spacing:-.02em;margin:0}
 .status{font-size:13px;color:var(--soft);margin:2px 0 0}
-.tally{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+.tally{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;flex:1 1 auto}
 .tally div{font-size:13px;color:var(--soft)}
 .tally b{font-size:20px;font-weight:800;color:var(--ink);margin-right:4px}
+.tally .prio{margin-left:auto;display:grid;justify-items:end;gap:1px;align-self:center;font-weight:600;color:var(--ink);line-height:1.3}
+.tally .prio span{display:inline-flex;align-items:center;gap:6px}
+.tally .prio b{font-size:inherit;margin-right:0;font-variant-numeric:tabular-nums}
+.tally .prio .light{background:var(--gold)}
 .legend{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--soft)}
 .legend i{display:block;width:90px;height:8px;border-radius:99px;background:linear-gradient(90deg,light-dark(#eef7f0,#18231c),light-dark(#0b6e30,#34d36f));border:1px solid var(--line)}
 /* do now */
 .donow{margin-top:12px;border:1.5px solid var(--ink);border-radius:14px;overflow:hidden}
 .donow>h2{margin:0;padding:10px 14px;font-size:16px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:var(--bg)}
+.donow>h2{flex-wrap:wrap;justify-content:flex-start;gap:8px 14px}
 .donow>h2 span{font-size:13px;font-weight:500;opacity:.8}
+.dtabs{display:flex;gap:5px;flex-wrap:wrap}
+.dtabs button{border:1.5px solid color-mix(in srgb,var(--bg) 40%,transparent);background:none;color:var(--bg);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600;min-height:32px;display:inline-flex;align-items:center;gap:6px}
+.dtabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.dtabs small{font-size:11px;font-weight:800;opacity:.7;font-variant-numeric:tabular-nums}
+.dtabs :focus-visible{outline-color:var(--bg)}
+.norows{margin:0;padding:14px;font-size:13px;color:var(--soft)}
 .rows{display:grid}
 .rowwrap+.rowwrap{border-top:1px solid var(--line)}
-.row{display:grid;grid-template-columns:14px 32px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 12px;cursor:pointer}
+.row{display:grid;grid-template-columns:14px auto 32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;cursor:pointer}
 .row:hover{background:var(--tint)}
 .rowwrap.gold .row{background:var(--goldbg)}
 .light{width:10px;height:10px;border-radius:50%;background:transparent}
@@ -71,9 +82,10 @@ h1{font-weight:800;font-size:clamp(24px,3.4vw,32px);line-height:1.05;letter-spac
 .why b{color:var(--ink);font-weight:700}
 .pill{font-size:13px;font-weight:800;border-radius:7px;padding:3px 7px;font-variant-numeric:tabular-nums;background:light-dark(var(--hl),var(--hd))}
 .pill.lo{color:light-dark(#14532d,#b7ebc9)}.pill.hi{color:light-dark(#fff,#052e14)}.pill.none{background:var(--tint);color:var(--soft)}
+.row .pill{min-width:32px;text-align:center}
 .racts{display:flex;gap:6px}
 .rowcard{padding:4px 12px 12px 36px}
-@media(max-width:640px){.row{grid-template-columns:12px 28px minmax(0,1fr) auto auto;gap:8px}.racts>:not(.x){display:none}.rowcard{padding-left:12px}}
+@media(max-width:640px){.row{grid-template-columns:12px auto 28px minmax(0,1fr) auto;gap:8px}.seg{gap:0}.seg button{padding:6px 9px}.donow>h2{gap:8px 10px;padding:10px 12px}.dtabs{gap:4px}.dtabs button{padding:3px 10px}.racts>:not(.x){display:none}.rowcard{padding-left:12px}}
 .contact{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;line-height:1.3;padding:4px 8px;border-radius:7px;border:1px solid var(--ink);width:fit-content;max-width:100%;color:inherit;text-decoration:none}
 .contact:hover{background:var(--chip)}
 .contact .li{flex:none;font:normal 800 10px/1 system-ui,sans-serif;color:#fff;background:#0a66c2;border-radius:3px;padding:2px 3px}
@@ -483,7 +495,7 @@ function fileName(r, f, type){
 
 /* filters (all toggles) */
 const KEY = 'jobpackets.filters.v5';
-const DEF = {view:'home', q:'', sort:'date', score:0, pay:0, modes:[], sizes:[], inds:[], followOnly:false, newOnly:false, packetOnly:false, deadlineOnly:false, payPosted:false, paused:false};
+const DEF = {view:'home', tab:'apply', q:'', sort:'date', score:0, pay:0, modes:[], sizes:[], inds:[], followOnly:false, newOnly:false, packetOnly:false, deadlineOnly:false, payPosted:false, paused:false};
 let F = structuredClone(DEF);
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) F = {...structuredClone(DEF), ...s}; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(F)); } catch {} };
@@ -537,7 +549,7 @@ function card(r){
   const fs = files(r), apply = safeUrl(r.applyUrl), hurdles = Array.isArray(r.hurdles) ? r.hurdles : [], c = followOf(r);
   const dl = deadline(r);
   const tags = [
-    gold ? '<span class="tag gold">Golden</span>' : '',
+    gold ? '<span class="tag gold">Urgent</span>' : '',
     applied ? `<span class="who ${byClaude(r) ? 'claude' : ''}">${byClaude(r) ? 'Claude applied' : 'You applied'}${r.appliedDate ? ' ' + esc(short(r.appliedDate)) : ''}</span>` : '',
     !applied && r.todo ? '<span class="tag new">Finish this</span>' : '',
     applied && c.followUp ? '<span class="tag new">Follow up</span>' : '',
@@ -588,15 +600,17 @@ function card(r){
   </article>`;
 }
 
-/* Do now: one ranked list of things to act on, above the fold */
+/* Do now: one ranked list of things to act on, above the fold, split three ways:
+   apply (send or finish an application), contact (message someone), other (anything else) */
+const TABS = [['apply','Apply'],['contact','Contact'],['other','Other']];
 function actionItems(){
   const out = [], seen = new Set();
-  const add = (r, rank, reason) => { if (seen.has(r._id)) return; seen.add(r._id); out.push({r, rank, reason}); };
+  const add = (r, rank, reason, kind) => { if (seen.has(r._id)) return; seen.add(r._id); out.push({r, rank, reason, kind}); };
   const vis = r => F.paused || !isPaused(r);
-  roles.filter(r => isOpen(r) && r.todo && vis(r)).forEach(r => add(r, 0, `<b>Finish:</b> ${esc(r.todo)}`));
-  roles.filter(r => isOpen(r) && !isPaused(r)).forEach(r => { const d = daysLeft(r); if (d != null && d >= 0 && d <= 5) add(r, 1 + d / 10, `<b>Closes ${d === 0 ? 'today' : d === 1 ? 'tomorrow' : 'in ' + d + ' days'}.</b> ${esc(r.pay || '')}`); });
-  roles.filter(r => isGolden(r)).sort((a,b) => (Number(b.score)||0) - (Number(a.score)||0)).forEach(r => add(r, 2 + (isNew(r.built) ? 0 : .5), `<b>${isNew(r.built) ? 'New, ' : ''}strong match.</b> ${esc(r.pay || 'Pay not posted')}${r.location ? ' · ' + esc(r.location) : ''}`));
-  roles.filter(r => isApplied(r) && isNow(followOf(r))).forEach(r => { const c = followOf(r); add(r, 3, `<b>Follow up${cName(c) ? ' with ' + esc(cName(c)) : ''}.</b>${c.left ? ' ' + esc(c.name) + ' left ' + esc(c.left) + ', so find a new contact first.' : ''} ${esc(c.followUp.replace(/^Follow up now[.,]?\s*/i, ''))}`); });
+  roles.filter(r => isOpen(r) && r.todo && vis(r)).forEach(r => add(r, 0, `<b>Finish:</b> ${esc(r.todo)}`, /^not sent/i.test(r.todo) ? 'apply' : 'other'));
+  roles.filter(r => isOpen(r) && !isPaused(r)).forEach(r => { const d = daysLeft(r); if (d != null && d >= 0 && d <= 5) add(r, 1 + d / 10, `<b>Closes ${d === 0 ? 'today' : d === 1 ? 'tomorrow' : 'in ' + d + ' days'}.</b> ${esc(r.pay || '')}`, 'apply'); });
+  roles.filter(r => isGolden(r)).sort((a,b) => (Number(b.score)||0) - (Number(a.score)||0)).forEach(r => add(r, 2 + (isNew(r.built) ? 0 : .5), `<b>${isNew(r.built) ? 'New, ' : ''}strong match.</b> ${esc(r.pay || 'Pay not posted')}${r.location ? ' · ' + esc(r.location) : ''}`, 'apply'));
+  roles.filter(r => isApplied(r) && isNow(followOf(r))).forEach(r => { const c = followOf(r); add(r, 3, `<b>Follow up${cName(c) ? ' with ' + esc(cName(c)) : ''}.</b>${c.left ? ' ' + esc(c.name) + ' left ' + esc(c.left) + ', so find a new contact first.' : ''} ${esc(c.followUp.replace(/^Follow up now[.,]?\s*/i, ''))}`, 'contact'); });
   return out.sort((a,b) => a.rank - b.rank);
 }
 function row(it){
@@ -604,9 +618,9 @@ function row(it){
   return `<div class="rowwrap${gold ? ' gold' : ''}">
     <div class="row" data-row="${esc(id)}" role="button" tabindex="0" aria-expanded="${opened}">
       <span class="light" aria-hidden="true"></span>
+      ${pill(r.score)}
       ${logo(r, 32)}
       <div class="what"><div class="co">${esc(r.company)} <small>${esc(r.role)}</small></div><div class="why">${(cName(followOf(r)) ? `<a class="rc" href="${esc(liUrl(followOf(r), r))}" target="_blank" rel="noopener" title="Open on LinkedIn">${PERSON} ${esc(cName(followOf(r)))}</a> · ` : '')}${it.reason}</div></div>
-      ${pill(r.score)}
       <div class="racts">${dlBtn(r, 0, 'Packet', 'sm')}${isOpen(r) && apply ? `<a class="sm go" href="${esc(apply)}" target="_blank" rel="noopener">Apply</a>` : ''}${isOpen(r) ? `<button class="sm skip x" data-mark="${esc(id)}" data-to="skip" title="Skip: take it off your feed" aria-label="Skip ${esc(r.company)}" ${DB && !busy.has(id) ? '' : 'disabled'}>✕</button>` : ''}</div>
     </div>
     ${opened ? `<div class="rowcard">${card(r)}</div>` : ''}
@@ -621,13 +635,15 @@ function closedBanner(){
 function renderDoNow(){
   if (F.view !== 'home'){ $('#donow').innerHTML = ''; return new Set(); }
   const items = actionItems();
-  const golden = items.filter(i => isGolden(i.r)).length;
-  if (!items.length){ $('#donow').innerHTML = `<section class="donow"><h2>Do now<span>Nothing urgent. Ready-to-send roles are below.</span></h2>${closedBanner()}</section>`; return new Set(); }
-  const LIMIT = 8, shown = allRows ? items : items.slice(0, LIMIT);
-  $('#donow').innerHTML = `<section class="donow"><h2>Do now<span>${items.length} ${items.length === 1 ? 'thing' : 'things'}${golden ? ' · ' + golden + ' golden' : ''}</span></h2>
+  if (!items.length){ $('#donow').innerHTML = `<section class="donow"><h2>Do now<span>Nothing urgent. The rest is below.</span></h2>${closedBanner()}</section>`; return new Set(); }
+  const tab = TABS.some(([k]) => k === F.tab) ? F.tab : 'apply', mine = items.filter(i => i.kind === tab);
+  const LIMIT = 8, shown = allRows ? mine : mine.slice(0, LIMIT);
+  const tabs = TABS.map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${l} <small>${items.filter(i => i.kind === k).length}</small></button>`).join('');
+  const none = {apply:'Nothing to apply to right now.', contact:'Nobody to message right now.', other:'Nothing else right now.'}[tab];
+  $('#donow').innerHTML = `<section class="donow"><h2>Do now<div class="dtabs" role="group" aria-label="Kind of task">${tabs}</div></h2>
     ${closedBanner()}
-    <div class="rows">${shown.map(row).join('')}</div>
-    ${items.length > LIMIT ? `<button class="more-rows" data-allrows>${allRows ? 'Show fewer' : 'Show all ' + items.length}</button>` : ''}</section>`;
+    ${mine.length ? `<div class="rows">${shown.map(row).join('')}</div>` : `<p class="norows">${none}</p>`}
+    ${mine.length > LIMIT ? `<button class="more-rows" data-allrows>${allRows ? 'Show fewer' : 'Show all ' + mine.length}</button>` : ''}</section>`;
   return new Set(items.map(i => i.r._id));
 }
 
@@ -688,7 +704,7 @@ function renderHome(inDoNow){
   const claude = roles.filter(r => isApplied(r) && byClaude(r) && !inDoNow.has(r._id) && !followOf(r).followUp).sort((a,b) => (b.appliedDate||'').localeCompare(a.appliedDate||''));
   const sec = (title, sub, list, extra = '') => (list.length || extra) ? `<section class="day"><h2>${esc(title)}<span>${esc(sub)}</span></h2>${list.length ? `<div class="grid">${list.map(card).join('')}</div>` : ''}${extra}</section>` : '';
   $('#list').innerHTML =
-      sec('Ready to send', vis.length + ' packets, ' + (F.sort === 'date' ? 'newest first' : F.sort === 'score' ? 'best match first' : 'top pay first'), vis, foldLine(hid))
+      sec('The rest', vis.length + ' packets, ' + (F.sort === 'date' ? 'newest first' : F.sort === 'score' ? 'best match first' : 'top pay first'), vis, foldLine(hid))
     + sec('Follow up soon', fu.length + ' applied, follow-up coming due', fu)
     + sec('Claude applied for you', claude.length + ' submitted, nothing to do', claude);
 }
@@ -696,7 +712,9 @@ function renderHome(inDoNow){
 function render(){
   renderControls();
   const open = roles.filter(isOpen), ready = open.filter(r => !isPaused(r));
-  $('#tally').innerHTML = `<div><b>${ready.length}</b>ready</div><div><b>${ready.filter(r => isNew(r.built)).length}</b>new</div><div><b>${roles.filter(isApplied).length}</b>applied</div><div><b>${open.length - ready.length}</b>Amazon on hold</div>`;
+  const acts = actionItems(), urgent = acts.filter(i => isGolden(i.r)).length, items = n => n === 1 ? 'item' : 'items';
+  const prio = acts.length ? `<div class="prio"><span><i class="light" aria-hidden="true"></i><b>${urgent}</b> urgent ${items(urgent)}</span><span><b>${acts.length}</b> priority ${items(acts.length)}</span></div>` : '';
+  $('#tally').innerHTML = `<div><b>${ready.length}</b>ready</div><div><b>${ready.filter(r => isNew(r.built)).length}</b>new</div><div><b>${roles.filter(isApplied).length}</b>applied</div><div><b>${open.length - ready.length}</b>Amazon on hold</div>${prio}`;
   $('#h1').textContent = {home:'Job packets', open:'Not applied', applied:'Applied', all:'Everything', activity:'Activity'}[F.view];
   const inDoNow = renderDoNow();
   if (F.view === 'activity') return renderActivity();
@@ -787,6 +805,7 @@ document.addEventListener('click', e => {
   if (rw){ const id = rw.dataset.row; openRows.has(id) ? openRows.delete(id) : openRows.add(id); return render(); }
   if (!t) return;
   if (t.dataset.view){ F.view = t.dataset.view; openIds.clear(); openRows.clear(); save(); render(); return window.scrollTo({top:0}); }
+  if (t.dataset.tab){ F.tab = t.dataset.tab; allRows = false; openRows.clear(); save(); return render(); }
   if (t.classList.contains('exp')){ const id = t.dataset.id; openIds.has(id) ? openIds.delete(id) : openIds.add(id); return render(); }
   if (t.hasAttribute('data-allrows')){ allRows = !allRows; return render(); }
   if (t.hasAttribute('data-clearclosed')){ return clearClosed(); }
