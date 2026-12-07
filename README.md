@@ -53,3 +53,12 @@ Netlify. Publish folder `public`, functions in `netlify/functions`, data in Netl
 (`jp-db`, `jp-files`). One environment variable: `JP_KEY`. Live at job-packets-kk.netlify.app.
 
 Run the build first (it also packs `.bundle/`, which the sync function needs). Deploy from the repo root: `netlify deploy --prod --no-build --site job-packets-kk --dir public --functions netlify/functions`
+
+## iPhone + iPad app
+
+`job-packets-ios/` is a small app shell (Capacitor) that opens job-packets-kk.netlify.app full screen, so site updates show up in the app on their own. Same shell and same two buttons as Garage and What to Watch. The app starts with empty storage: paste your install link once on the Unlock screen.
+
+- **iPhone + iPad check** (`.github/workflows/ipad-check.yml`): a rented Mac builds it, opens it on an iPhone and an iPad simulator and saves screenshots. Runs by itself when a `claude/` branch changes the shell.
+- **Job Packets iPhone + iPad app to TestFlight** (`.github/workflows/job-packets-ios.yml`): Run workflow, and the rented Mac builds and uploads it. Needs the App Store Connect app record for `com.kriskoivisto.jobpackets` and the `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY` secrets. The same build installs on Apple silicon Macs through TestFlight.
+
+Only run TestFlight for a new icon, name or permission. Everything else ships through Netlify.
