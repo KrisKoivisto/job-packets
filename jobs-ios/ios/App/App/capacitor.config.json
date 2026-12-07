@@ -1,6 +1,6 @@
 {
-	"appId": "com.kriskoivisto.jobpackets",
-	"appName": "Job Packets",
+	"appId": "com.kriskoivisto.jobs",
+	"appName": "Jobs",
 	"webDir": "www",
 	"backgroundColor": "#eceeea",
 	"server": {
@@ -15,7 +15,7 @@
 		"backgroundColor": "#eceeea",
 		"scrollEnabled": true,
 		"limitsNavigationsToAppBoundDomains": true,
-		"appendUserAgent": "JobPacketsApp/1"
+		"appendUserAgent": "JobsApp/1"
 	},
-	"appendUserAgent": "JobPacketsApp/1"
+	"appendUserAgent": "JobsApp/1"
 }

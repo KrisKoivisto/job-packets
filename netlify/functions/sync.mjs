@@ -1,4 +1,4 @@
-// Keeps the app in step with the place the job runs write (the Job Packets page inside Claude).
+// Keeps the app in step with the place the job runs write (the Jobs page inside Claude).
 // POST /api/sync      { roles: [{ id, data }], config? }  -> { rev, roles, added, removed, writeback: [{ id, patch }], missingFiles: [id] }
 //   The roles sent replace the board. A change made in the app that hasn't been carried back yet stays on top.
 // POST /api/sync/ack  { ids: [...] }                       -> { rev }   those changes have been carried back

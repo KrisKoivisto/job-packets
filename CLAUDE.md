@@ -18,4 +18,4 @@
   - 🔹 Any judgment call or recommendation about what he'd want. Also use it inline in the chat and in progress lines.
   - 🔹 stockpile: every 🔹 he hasn't said yay or nay to carries forward in every TL;DR, oldest first, until he answers.
 - If a rule doesn't make sense, ask him. Don't guess.
-- Job Packets lives in this repo (private) since Dec 5, 2026. It was parked in the OG repo before that; nothing builds from there anymore.
+- Jobs (called Job Packets until Dec 7, 2026) lives in this repo (private) since Dec 5, 2026. It was parked in the OG repo before that; nothing builds from there anymore.

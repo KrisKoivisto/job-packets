@@ -1,7 +1,20 @@
-# Job Packets (the app)
+# Jobs (the app)
 
 Kris's job-hunt board as a real app: its own icon, opens full screen, no Claude bar. Same board as the
-[Job Packets page in Claude](https://claude.ai/artifact/NjoEEKX8JRkEkUy27fJioG), running on its own server.
+[Jobs page in Claude](https://claude.ai/artifact/NjoEEKX8JRkEkUy27fJioG), running on its own server.
+
+## Names
+
+One name everywhere: **Jobs** (Kris, Dec 7, 2026; it was Job Packets). Bundle id `com.kriskoivisto.jobs`, app shell `jobs-ios/`.
+
+Still on an old name, on purpose, each with its fix:
+
+| Old name | Why | Fix |
+|---|---|---|
+| Repo `job-packets` | Renaming it changes the clone address the docs and runs use | Rename to `jobs`, then update the docs and the refresh run |
+| Address `job-packets-kk.netlify.app` | Netlify names are first come, first served | `jobs.kriskoivisto.com` once its DNS record is in |
+| `jp` names: `JP_KEY`, `JP_SYNC_KEY`, stores `jp-db` and `jp-files`, saved `jp_key`, `netlify/lib/jp.mjs` | Short for the app; nobody sees them. `JP_KEY` and `JP_SYNC_KEY` are Netlify secrets, which can't be read back to copy to a new name | None needed |
+| Saved filters `jobpackets.filters.v5` (in the Claude page) | Renaming it resets Kris's filters | Change it with the next filters change (v6) |
 
 ## What's where
 
@@ -56,9 +69,9 @@ Run the build first (it also packs `.bundle/`, which the sync function needs). D
 
 ## iPhone + iPad app
 
-`job-packets-ios/` is a small app shell (Capacitor) that opens job-packets-kk.netlify.app full screen, so site updates show up in the app on their own. Same shell and same two buttons as Garage and What to Watch. The app starts with empty storage: paste your install link once on the Unlock screen.
+`jobs-ios/` is a small app shell (Capacitor) that opens job-packets-kk.netlify.app full screen, so site updates show up in the app on their own. Same shell and same two buttons as My Garage and What to Watch. The app starts with empty storage: paste your install link once on the Unlock screen.
 
 - **iPhone + iPad check** (`.github/workflows/ipad-check.yml`): a rented Mac builds it, opens it on an iPhone and an iPad simulator and saves screenshots. Runs by itself when a `claude/` branch changes the shell.
-- **Job Packets iPhone + iPad app to TestFlight** (`.github/workflows/job-packets-ios.yml`): Run workflow, and the rented Mac builds and uploads it. Needs the App Store Connect app record for `com.kriskoivisto.jobpackets` and the `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY` secrets. The same build installs on Apple silicon Macs through TestFlight.
+- **Jobs iPhone + iPad app to TestFlight** (`.github/workflows/jobs-ios.yml`): Run workflow, and the rented Mac builds and uploads it. Needs the App Store Connect app record for `com.kriskoivisto.jobs` and the `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY` secrets. The same build installs on Apple silicon Macs through TestFlight.
 
 Only run TestFlight for a new icon, name or permission. Everything else ships through Netlify.

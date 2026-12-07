@@ -1,4 +1,4 @@
-/* Job Packets app runtime.
+/* Jobs app runtime.
    The page was written to run inside Claude, where it asks window.claude.use("db") for its data.
    Here the same call is answered by the app's own server (/api/data), so the page code stays the same. */
 (() => {
