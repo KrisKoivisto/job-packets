@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Job Packets app sync helper. Holds no secrets: keys come from the environment (JP_KEY or JP_SYNC_KEY), or are looked up at JP_SYNC_KEY_URL.
+"""Jobs app sync helper. Holds no secrets: keys come from the environment (JP_KEY or JP_SYNC_KEY), or are looked up at JP_SYNC_KEY_URL.
 
   sync.py push <dir of role .json files> [config.json]   send the roles to the app; prints what to carry back
   sync.py ack <role id> [<role id> ...]                   those changes were carried back

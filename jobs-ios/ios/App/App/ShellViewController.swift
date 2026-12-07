@@ -2,7 +2,7 @@ import UIKit
 import WebKit
 import Capacitor
 
-/// The one screen of the app: a web view that opens Job Packets.
+/// The one screen of the app: a web view that opens Jobs.
 class ShellViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         // Behind the page: "Paper" from the asset catalog, the same color as the launch screen (light and dark).

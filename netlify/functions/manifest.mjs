@@ -9,7 +9,7 @@ export const config = { path: "/api/manifest" };
 export default async req => {
   const key = new URL(req.url).searchParams.get("k") || "";
   const m = {
-    name: "Job Packets", short_name: "Job Packets", description: "Every role, its match score and its packet.",
+    name: "Jobs", short_name: "Jobs", description: "Every role, its match score and its packet.",
     display: "standalone", background_color: "#111312", theme_color: "#111312", scope: "/",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

@@ -1,4 +1,4 @@
-// Builds public/index.html (the Job Packets app) from the page that runs inside Claude.
+// Builds public/index.html (the Jobs app) from the page that runs inside Claude.
 //   node scripts/build.mjs <path to the Claude page's index.html>
 //
 // The Claude page marks everything private (company lists, logo ids, contacts, note drafts, closed postings) with
@@ -69,7 +69,7 @@ if (/@private/.test(src)) throw new Error("Build: a private marker survived");
 // Packet files and logos are private: links carry the key too (the cookie set by runtime.js covers the rest).
 swap("const safeUrl = u => (typeof u === 'string' && (u.startsWith('https://') || u.startsWith('/_blob/'))) ? u : '';",
   "const safeUrl = u => typeof u !== 'string' ? '' : u.startsWith('https://') ? u : /^\\/_blob\\/[0-9a-f]{32}$/.test(u) ? u + '?k=' + encodeURIComponent(window.JP_KEY || '') : '';", "safeUrl", true);
-swap("'Sign in to see your roles.'", "'Open Job Packets from your install link.'", "signed-out message", true);
+swap("'Sign in to see your roles.'", "'Open Jobs from your install link.'", "signed-out message", true);
 swap("  DB = db;\n", "  DB = db;\n  db.doc('config/app').onSnapshot(s => { applyPriv(s.exists ? (s.data() || {}).priv : {}); render(); });\n", "DB = db");
 
 /* ---- app shell: own icon, full screen, safe areas ---- */
@@ -90,14 +90,14 @@ const stamp = h.digest("hex").slice(0, 16);
 const head = `<!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Built by scripts/build.mjs from the Job Packets page in Claude. Edit that page or src/runtime.js, not this file. -->
+<!-- Built by scripts/build.mjs from the Jobs page in Claude. Edit that page or src/runtime.js, not this file. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="jp-build" content="${stamp}">
-<title>Job Packets</title>
+<title>Jobs</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Job Packets">
+<meta name="apple-mobile-web-app-title" content="Jobs">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#111312">
 <meta name="robots" content="noindex,nofollow">

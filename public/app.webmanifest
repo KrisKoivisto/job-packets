@@ -1,6 +1,6 @@
 {
-  "name": "Job Packets",
-  "short_name": "Job Packets",
+  "name": "Jobs",
+  "short_name": "Jobs",
   "description": "Every role, its match score and its packet.",
   "display": "standalone",
   "background_color": "#111312",

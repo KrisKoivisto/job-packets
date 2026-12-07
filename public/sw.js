@@ -1,4 +1,4 @@
-// Job Packets app shell. The page loads fresh when online and from this cache when not.
+// Jobs app shell. The page loads fresh when online and from this cache when not.
 // Roles and packet files always come from the network (the page keeps its own last-seen copy of the roles).
 const CACHE = "jp-shell-v2";
 const SHELL = ["/app.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];

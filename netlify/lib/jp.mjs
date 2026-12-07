@@ -1,4 +1,4 @@
-// Shared bits for the Job Packets backend.
+// Shared bits for the Jobs backend.
 import { getStore } from "@netlify/blobs";
 
 export const env = k => (process.env[k] || "").trim();
