@@ -11,6 +11,7 @@ Still on an old name, on purpose, each with its fix:
 
 | Old name | Why | Fix |
 |---|---|---|
+| App Store Connect name `Jobs: Hunt Board` | Store names are one per app across the whole App Store, and plain Jobs is taken | None possible. The home screen still says Jobs |
 | Repo `job-packets` | Renaming it changes the clone address the docs and runs use | Rename to `jobs`, then update the docs and the refresh run |
 | Address `job-packets-kk.netlify.app` | Netlify names are first come, first served | `jobs.kriskoivisto.com` once its DNS record is in |
 | `jp` names: `JP_KEY`, `JP_SYNC_KEY`, stores `jp-db` and `jp-files`, saved `jp_key`, `netlify/lib/jp.mjs` | Short for the app; nobody sees them. `JP_KEY` and `JP_SYNC_KEY` are Netlify secrets, which can't be read back to copy to a new name | None needed |
