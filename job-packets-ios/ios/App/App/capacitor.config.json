@@ -2,7 +2,7 @@
 	"appId": "com.kriskoivisto.jobpackets",
 	"appName": "Job Packets",
 	"webDir": "www",
-	"backgroundColor": "#111312",
+	"backgroundColor": "#eceeea",
 	"server": {
 		"url": "https://job-packets-kk.netlify.app/",
 		"allowNavigation": [
@@ -12,7 +12,7 @@
 	},
 	"ios": {
 		"contentInset": "never",
-		"backgroundColor": "#111312",
+		"backgroundColor": "#eceeea",
 		"scrollEnabled": true,
 		"limitsNavigationsToAppBoundDomains": true,
 		"appendUserAgent": "JobPacketsApp/1"
