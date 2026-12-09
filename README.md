@@ -21,7 +21,7 @@ Still on an old name, on purpose, each with its fix:
 
 | Path | What it is |
 |---|---|
-| `public/index.html` | The app. Built by `scripts/build.mjs`, don't edit by hand. |
+| `public/index.html` | The app. Not committed: `scripts/build.mjs` makes it from the Jobs page on every refresh, and the refresh deploys it. Don't edit by hand. |
 | `public/app.webmanifest`, `public/icons/`, `public/sw.js` | What makes it a Home Screen app: name, icon, full screen, opens offline. |
 | `src/runtime.js` | Lets the page talk to this server instead of Claude. |
 | `netlify/functions/data.mjs` | The roles. `GET/POST /api/data` |
