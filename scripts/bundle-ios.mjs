@@ -27,6 +27,7 @@ const need = [
   ["window.JP_BASE", "the app's server address (JP_BASE)"],
   ["Object.assign({}, f, { url: safeUrl(f.url) })", "full packet links"],
   ["localStorage.setItem('jp_key', k)", "the unlock box for the app"],
+  ["blobUrl(SPRITE)", "the company logos (blobUrl)"],
 ];
 for (const [s, what] of need) if (!html.includes(s)) throw new Error(`The page is missing ${what}. Deploy the new build to the site first (node scripts/build.mjs, then the Netlify deploy), then bundle again.`);
 if (html.length < 40000) throw new Error("That page is too small to be the Jobs board (" + html.length + " bytes)");
