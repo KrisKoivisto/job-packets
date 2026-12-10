@@ -74,6 +74,11 @@ swap("const safeUrl = u => (typeof u === 'string' && (u.startsWith('https://') |
 // The packet buttons and the save step read f.url straight off the role, so hand them the full link.
 swap("const files = r => Array.isArray(r.packet) ? r.packet.filter(f => safeUrl(f.url)) : [];",
   "const files = r => Array.isArray(r.packet) ? r.packet.filter(f => safeUrl(f.url)).map(f => Object.assign({}, f, { url: safeUrl(f.url) })) : [];", "files", true);
+// The company logos (the sprite sheet and the extra logos) are /_blob/ links kept in the app's private config. In the iPhone app
+// they need the server's address and the key too, or they show as blank squares (found Dec 10, 2026).
+swap("const safeUrl = u =>", "const blobUrl = u => (window.JP_BASE && typeof u === 'string' && /^\\/_blob\\/[0-9a-f]{32}$/.test(u)) ? window.JP_BASE + u + '?k=' + encodeURIComponent(window.JP_KEY || '') : u;\nconst safeUrl = u =>", "blobUrl", true);
+swap("background-image:url('${SPRITE}')", "background-image:url('${blobUrl(SPRITE)}')", "sprite url", true);
+swap("<img src=\"${EXTRA[key]}\" alt=\"\">", "<img src=\"${blobUrl(EXTRA[key])}\" alt=\"\">", "extra logo url", true);
 swap("'Sign in to see your roles.'", "'Open Jobs from your install link.'", "signed-out message", true);
 swap("  DB = db;\n", "  DB = db;\n  db.doc('config/app').onSnapshot(s => { applyPriv(s.exists ? (s.data() || {}).priv : {}); render(); });\n", "DB = db");
 
