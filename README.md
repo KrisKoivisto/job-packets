@@ -70,9 +70,11 @@ Run the build first (it also packs `.bundle/`, which the sync function needs). D
 
 ## iPhone + iPad app
 
-`jobs-ios/` is a small app shell (Capacitor) that opens job-packets-kk.netlify.app full screen, so site updates show up in the app on their own. Same shell and same two buttons as My Garage and What to Watch. The app starts with empty storage: paste your install link once on the Unlock screen.
+`jobs-ios/` is a real app (Capacitor, Dec 10, 2026): the screens ship inside it and only the roles and packet files come from the server. Not a website in a shell. Same pattern as My Garage and What to Watch.
 
-- **iPhone + iPad check** (`.github/workflows/ipad-check.yml`): a rented Mac builds it, opens it on an iPhone and an iPad simulator and saves screenshots. Runs by itself when a `claude/` branch changes the shell.
-- **Jobs iPhone + iPad app to TestFlight** (`.github/workflows/jobs-ios.yml`): Run workflow, and the rented Mac builds and uploads it. Needs the App Store Connect app record for `com.kriskoivisto.jobs` and the `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY` secrets. The same build installs on Apple silicon Macs through TestFlight.
-
-Only run TestFlight for a new icon, name or permission. Everything else ships through Netlify.
+- `scripts/bundle-ios.mjs` copies the built page (the live site's `index.html`, which holds no private data) into `jobs-ios/ios/App/App/public`. It sets `window.JP_BASE` to the server, so `src/runtime.js` and the page send `/api/data` and `/_blob/` calls there. On the web `JP_BASE` is empty and nothing changes. It refuses a page built before the app support existed ("deploy the new build first").
+- The server answers the app's cross-origin calls (`withCors` in `netlify/lib/jp.mjs`, on `data.mjs` and `asset.mjs`). The key still guards every answer.
+- The key lives on the phone (`localStorage jp_key`). First launch shows the Unlock box: paste the install link once. Roles are cached on the phone, so the app opens with the last board when there is no signal.
+- Screens change only with a new build. After a board-code change: run the refresh (it deploys the site), then press the TestFlight button.
+- **iPhone + iPad check** (`.github/workflows/ipad-check.yml`): a rented Mac bundles and builds it, opens it on an iPhone and an iPad simulator and saves screenshots. Runs by itself when a `claude/` branch changes the shell.
+- **Jobs iPhone + iPad app to TestFlight** (`.github/workflows/jobs-ios.yml`): Run workflow, and the rented Mac bundles, builds and uploads it. Needs the App Store Connect app record for `com.kriskoivisto.jobs` and the `ASC_KEY_ID` and `ASC_KEY` secrets (the Issuer ID is written into the workflow). If Apple refuses the key, `tools/asc.py` names which of the three looks wrong in the log and the step summary. The same build installs on Apple silicon Macs through TestFlight.

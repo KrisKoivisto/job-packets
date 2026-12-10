@@ -4,6 +4,22 @@ import { getStore } from "@netlify/blobs";
 export const env = k => (process.env[k] || "").trim();
 export const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
+// The iPhone app opens its screens from its own address (capacitor://localhost) and talks to this server from there,
+// so the board's data and the packet files have to say that's allowed. The key still guards every answer.
+export const CORS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-headers": "x-jp-key, content-type",
+  "access-control-allow-methods": "GET, POST, OPTIONS",
+  "access-control-max-age": "86400",
+};
+export const withCors = handler => async (req, context) => {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  const res = await handler(req, context);
+  const headers = new Headers(res.headers);
+  for (const [k, v] of Object.entries(CORS)) headers.set(k, v);
+  return new Response(res.body, { status: res.status, headers });
+};
+
 // One key opens the app. It rides in the install link (?k=), then in a header, or in the jp_k cookie the app sets.
 export function authed(req) {
   const cookie = (req.headers.get("cookie") || "").split(/;\s*/).find(c => c.startsWith("jp_k=")) || "";

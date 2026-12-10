@@ -2,7 +2,7 @@ import UIKit
 import WebKit
 import Capacitor
 
-/// The one screen of the app: a web view that opens Jobs.
+/// The one screen of the app: a web view that shows Jobs. The screens ship inside the app (public/); only the roles and packet files come from the server.
 class ShellViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         // Behind the page: "Paper" from the asset catalog, the same color as the launch screen (light and dark).

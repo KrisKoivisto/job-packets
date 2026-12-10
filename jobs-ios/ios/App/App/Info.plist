@@ -68,9 +68,5 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
-	<key>WKAppBoundDomains</key>
-	<array>
-		<string>job-packets-kk.netlify.app</string>
-	</array>
 </dict>
 </plist>

@@ -3,6 +3,8 @@
    Here the same call is answered by the app's own server (/api/data), so the page code stays the same. */
 (() => {
   window.JP_APP = true;
+  // The iPhone app carries these screens inside it (scripts/bundle-ios.mjs sets JP_BASE to the server). On the web it is "".
+  const BASE = window.JP_BASE || "";
   const KEY_LS = "jp_key", CACHE_LS = "jp_cache_v1";
   let key = new URLSearchParams(location.search).get("k") || "";
   try { if (key) localStorage.setItem(KEY_LS, key); else key = localStorage.getItem(KEY_LS) || ""; } catch { /* private mode: the key stays in the link */ }
@@ -12,12 +14,13 @@
   if (!key) return; // no key: the page shows "open from your install link"
   // Logos and packet files are plain /_blob/ links in the page (images, CSS backgrounds, fetches). A first-party
   // cookie carries the key to them, so the page needs no rewriting.
-  try { document.cookie = "jp_k=" + encodeURIComponent(key) + "; Path=/; Max-Age=31536000; SameSite=Strict; Secure"; } catch { /* cookies off: links still carry ?k= */ }
+  // Inside the iPhone app the page isn't on the server's address, so the cookie can't reach it: links carry ?k= instead.
+  if (!BASE) { try { document.cookie = "jp_k=" + encodeURIComponent(key) + "; Path=/; Max-Age=31536000; SameSite=Strict; Secure"; } catch { /* cookies off: links still carry ?k= */ } }
 
   const err = (code, extra) => Object.assign(new Error(code), { code }, extra || {});
   async function api(path, opts = {}) {
     let r;
-    try { r = await fetch(path, { ...opts, headers: { "x-jp-key": key, ...(opts.headers || {}) } }); } catch { throw err("network"); }
+    try { r = await fetch(BASE + path, { ...opts, headers: { "x-jp-key": key, ...(opts.headers || {}) } }); } catch { throw err("network"); }
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw err(r.status === 403 ? "forbidden" : "http_" + r.status, { message: d.error || "" });
     return d;
@@ -101,12 +104,13 @@
   window.claude = { use: async name => { if (name === "db") return db; if (name === "downloads") return downloads; throw err("not_granted"); } };
 
   // Packet files open in the share sheet on a phone (Save to Files, Mail, AirDrop) instead of trapping the app on a PDF.
+  const isBlob = h => /^\/_blob\//.test(h) || (BASE && h.startsWith(BASE + "/_blob/"));
   document.addEventListener("click", async e => {
-    const a = e.target.closest && e.target.closest('a[href^="/_blob/"]');
-    if (!a || a.hasAttribute("data-dl") || !navigator.canShare || !/iPhone|iPad|Android/i.test(navigator.userAgent)) return;
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a || !isBlob(a.getAttribute("href")) || a.hasAttribute("data-dl") || !navigator.canShare || !/iPhone|iPad|Android/i.test(navigator.userAgent)) return;
     e.preventDefault();
     try {
-      const r = await fetch(a.getAttribute("href"));
+      const r = await fetch(BASE && a.getAttribute("href").startsWith("/") ? BASE + a.getAttribute("href") : a.getAttribute("href"));
       if (!r.ok) throw 0;
       const blob = await r.blob();
       const ext = { "application/pdf": ".pdf", "text/markdown": ".md", "text/plain": ".txt", "application/zip": ".zip" }[blob.type] || "";
@@ -120,5 +124,5 @@
     }
   });
 
-  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+  if (!BASE && "serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 })();
