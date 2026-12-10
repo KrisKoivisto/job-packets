@@ -25,7 +25,8 @@ export function authed(req) {
   const cookie = (req.headers.get("cookie") || "").split(/;\s*/).find(c => c.startsWith("jp_k=")) || "";
   let fromCookie = ""; try { fromCookie = decodeURIComponent(cookie.slice(5)); } catch { /* bad cookie */ }
   const key = req.headers.get("x-jp-key") || new URL(req.url).searchParams.get("k") || fromCookie;
-  return !!env("JP_KEY") && key === env("JP_KEY");
+  // JP_KEY is the first key; JP_KEY2 is a second one that can be read back from Netlify, so a link can be handed out again.
+  return !!key && (key === env("JP_KEY") || (!!env("JP_KEY2") && key === env("JP_KEY2")));
 }
 
 // The refresh run gets a second, weaker key. It can send roles and files in and fetch the app's own code
