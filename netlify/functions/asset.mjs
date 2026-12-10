@@ -2,14 +2,14 @@
 // The refresh run's weaker key can add a file but never read one.
 // GET  /_blob/:id?k=KEY        -> the file
 // POST /api/asset?id=<32 hex>  -> body is the file, content-type set; the id is the one the roles already point at
-import { json, authed, syncAuthed, files, OK_ID } from "../lib/jp.mjs";
+import { json, authed, syncAuthed, files, OK_ID, withCors } from "../lib/jp.mjs";
 
 export const config = { path: ["/_blob/:id", "/api/asset"] };
 
 const TYPES = /^(application\/pdf|application\/zip|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document|text\/(plain|markdown)|image\/(png|jpeg|webp|gif|svg\+xml))$/;
 const MAX = 8 * 1024 * 1024;
 
-export default async (req, context) => {
+export default withCors(async (req, context) => {
   const url = new URL(req.url);
   const s = files();
   if (url.pathname.startsWith("/_blob/")) {
@@ -30,4 +30,4 @@ export default async (req, context) => {
   if (!buf.byteLength || buf.byteLength > MAX) return json({ error: "File is empty or over 8 MB." }, 413);
   await s.set(id, buf, { metadata: { type, at: new Date().toISOString() } });
   return json({ id, url: "/_blob/" + id });
-};
+});

@@ -3,7 +3,7 @@
 // POST /api/data  { op: "set" | "update" | "delete", path, data }  -> { rev }
 // Paths are "roles/<id>" and "config/app". A change the app makes to a role is also kept in an outbox,
 // so the sync can carry it back to where the job runs write (see sync.mjs).
-import { json, authed, readRev, readState, writeState } from "../lib/jp.mjs";
+import { json, authed, readRev, readState, writeState, withCors } from "../lib/jp.mjs";
 
 export const config = { path: "/api/data" };
 
@@ -25,7 +25,7 @@ function apply(state, w) {
   if (col === "roles") state.outbox[id] = { patch: { ...((state.outbox[id] || {}).patch || {}), ...data }, at: new Date().toISOString() };
 }
 
-export default async req => {
+export default withCors(async req => {
   if (!authed(req)) return json({ error: "Not allowed." }, 403);
   try {
     if (req.method === "GET") {
@@ -49,4 +49,4 @@ export default async req => {
   } catch (e) {
     return json({ error: e.message }, e.code || 500);
   }
-};
+});

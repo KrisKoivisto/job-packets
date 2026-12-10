@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: ['jobs-ios/**', '.github/workflows/ipad-check.yml']
+    paths: ['jobs-ios/**', 'scripts/bundle-ios.mjs', '.github/workflows/ipad-check.yml']
 permissions:
   contents: read
 concurrency:
@@ -32,6 +32,11 @@ jobs:
           if [ -z "$XC" ]; then echo "::error::No Xcode 26 or 27 on this runner"; ls -d /Applications/Xcode*.app; exit 1; fi
           sudo xcode-select -s "$XC/Contents/Developer"
           xcodebuild -version
+      - name: Put the screens inside the app
+        run: |
+          node scripts/bundle-ios.mjs
+          grep -q 'window.JP_BASE' jobs-ios/ios/App/App/public/index.html || { echo "::error::The screens did not land in the app"; exit 1; }
+          if grep -q '"url"' jobs-ios/ios/App/App/capacitor.config.json; then echo "::error::The app still opens the website (server url in capacitor.config.json)"; exit 1; fi
       - name: Pick an iPhone and an iPad simulator
         run: |
           pick() {

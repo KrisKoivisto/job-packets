@@ -67,8 +67,13 @@ if (/@private/.test(src)) throw new Error("Build: a private marker survived");
 
 /* ---- app behavior ---- */
 // Packet files and logos are private: links carry the key too (the cookie set by runtime.js covers the rest).
+// In the iPhone app the page sits inside the app, not on the server, so these links need the server's address in front
+// (window.JP_BASE, set by scripts/bundle-ios.mjs; on the web it is empty and nothing changes).
 swap("const safeUrl = u => (typeof u === 'string' && (u.startsWith('https://') || u.startsWith('/_blob/'))) ? u : '';",
-  "const safeUrl = u => typeof u !== 'string' ? '' : u.startsWith('https://') ? u : /^\\/_blob\\/[0-9a-f]{32}$/.test(u) ? u + '?k=' + encodeURIComponent(window.JP_KEY || '') : '';", "safeUrl", true);
+  "const safeUrl = u => typeof u !== 'string' ? '' : u.startsWith('https://') ? u : /^\\/_blob\\/[0-9a-f]{32}$/.test(u) ? (window.JP_BASE || '') + u + '?k=' + encodeURIComponent(window.JP_KEY || '') : '';", "safeUrl", true);
+// The packet buttons and the save step read f.url straight off the role, so hand them the full link.
+swap("const files = r => Array.isArray(r.packet) ? r.packet.filter(f => safeUrl(f.url)) : [];",
+  "const files = r => Array.isArray(r.packet) ? r.packet.filter(f => safeUrl(f.url)).map(f => Object.assign({}, f, { url: safeUrl(f.url) })) : [];", "files", true);
 swap("'Sign in to see your roles.'", "'Open Jobs from your install link.'", "signed-out message", true);
 swap("  DB = db;\n", "  DB = db;\n  db.doc('config/app').onSnapshot(s => { applyPriv(s.exists ? (s.data() || {}).priv : {}); render(); });\n", "DB = db");
 
@@ -105,7 +110,7 @@ const head = `<!DOCTYPE html>
 <script>
 // The manifest link carries the key when there is one, so the installed app starts unlocked (see netlify/functions/manifest.mjs).
 (function(){var k=new URLSearchParams(location.search).get("k")||"";try{k=k||localStorage.getItem("jp_key")||""}catch(e){}
-document.write('<link rel="manifest" href="'+(k?"/api/manifest?k="+encodeURIComponent(k):"/app.webmanifest")+'">')})();
+if(!window.JP_BASE)document.write('<link rel="manifest" href="'+(k?"/api/manifest?k="+encodeURIComponent(k):"/app.webmanifest")+'">')})();
 <\/script>
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
@@ -134,7 +139,10 @@ if (!window.JP_KEY) {
     e.preventDefault();
     const v = box.querySelector('input').value.trim();
     let k = v; try { k = new URL(v).searchParams.get('k') || v; } catch {}
-    if (k) location.replace('/?k=' + encodeURIComponent(k));
+    if (!k) return;
+    // Inside the iPhone app there is no address to put the key in: keep it on the phone and reload.
+    if (window.JP_BASE) { try { localStorage.setItem('jp_key', k); } catch {} location.reload(); }
+    else location.replace('/?k=' + encodeURIComponent(k));
   });
   document.querySelector('#status').after(box);
 }
