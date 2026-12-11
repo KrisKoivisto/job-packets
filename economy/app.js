@@ -11,12 +11,18 @@
       .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
       .then(function (d) { loaded = true; econ.update(d.snap, d.series, d.history); })
       .catch(function () { if (!loaded) econ.msg('<div class="empty">The economy numbers are not in the app yet. They arrive with the next daily refresh.</div>'); });
+    // "Best open roles" must match the board right now: anything marked Applied in the app drops out at once.
+    fetch(base() + "/api/data", { headers: { "x-jp-key": window.JP_KEY || "" }, credentials: "same-origin" })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (d) { if (d && d.docs && econ.board) econ.board(d.docs); })
+      .catch(function () {});
   }
   function show(next) {
     on = next;
     var kids = Array.prototype.slice.call(wrap.children);
     kids.forEach(function (k) { if (k === vt || k.id === "econ-wrap") return; if (on) { k.setAttribute("data-econ-hid", k.style.display || "-"); k.style.display = "none"; } else if (k.hasAttribute("data-econ-hid")) { var v = k.getAttribute("data-econ-hid"); k.style.display = v === "-" ? "" : v; k.removeAttribute("data-econ-hid"); } });
     document.getElementById("econ-wrap").style.display = on ? "" : "none";
+    document.body.classList.toggle("econ-on", on);
     Array.prototype.forEach.call(vt.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String((b.dataset.vt === "econ") === on)); });
     try { localStorage.setItem("jp_view", on ? "econ" : "board"); } catch (e) {}
     clearInterval(timer);
