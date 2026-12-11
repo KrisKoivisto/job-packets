@@ -433,7 +433,7 @@ if rs:
         score_bins=bins, weekly=weekly, named_applied=sum(1 for r in app_r if named(r)), named_open=sum(1 for r in rs if r["status"] == "Not applied" and named(r)),
         kit=sum(1 for r in rs if r.get("resumeKit")), top_open=top_open, caps=[dict(co=k, n=v) for k, v in capc.most_common(6) if v >= 2],
         dead_reasons=[dict(k=k, n=v) for k, v in dead_b.most_common()], contract_rates=rates, industry_map=grp(lambda r: r["industry"], 2),
-        size_mix=dict(C(r["size"] for r in rs)), roles_source=roles_src, roles_asof=dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"))
+        size_mix=dict(C(r["size"] for r in rs)), roles_source=roles_src, roles_asof=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"))
     funnel = ret(funnel)
 
 
