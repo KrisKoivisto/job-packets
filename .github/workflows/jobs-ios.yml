@@ -14,6 +14,10 @@ on:
         type: boolean
         required: false
         default: true
+      app_key:
+        description: Install key baked into the app so it opens unlocked (used when the JP_APP_KEY secret isn't set)
+        required: false
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -71,8 +75,9 @@ jobs:
       - name: Put the screens inside the app
         env:
           # Same key as the install link, so the app opens unlocked after every update. Without it the app asks once.
-          JP_APP_KEY: ${{ secrets.JP_APP_KEY }}
+          JP_APP_KEY: ${{ secrets.JP_APP_KEY || inputs.app_key }}
         run: |
+          [ -n "$JP_APP_KEY" ] && echo "::add-mask::$JP_APP_KEY"
           node ../scripts/bundle-ios.mjs
           if [ -n "$JP_APP_KEY" ]; then echo "- Opens unlocked: yes" >> "$GITHUB_STEP_SUMMARY"; else echo "::warning::No JP_APP_KEY secret: the app will ask for the install link."; fi
           P=ios/App/App/public
