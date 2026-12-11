@@ -34,7 +34,12 @@ for (const [s, what] of need) if (!html.includes(s)) throw new Error(`The page i
 if (html.length < 40000) throw new Error("That page is too small to be the Jobs board (" + html.length + " bytes)");
 
 // What the bundled page needs before anything else runs: where the server is, and that it is inside the app.
-const shim = `<script>window.JP_BASE=${JSON.stringify(SITE)};window.JP_BUNDLED=true;</script>`;
+// JP_APP_KEY (a GitHub secret, the same key as the install link) makes the app open unlocked on its own, so a TestFlight
+// update or a fresh install never lands on "Paste your install link" (Dec 11, 2026). A key pasted on the phone still wins.
+const APP_KEY = (process.env.JP_APP_KEY || "").trim();
+const seed = APP_KEY ? `try{if(!localStorage.getItem("jp_key"))localStorage.setItem("jp_key",${JSON.stringify(APP_KEY)})}catch(e){}` : "";
+if (!APP_KEY) console.warn("No JP_APP_KEY: the app will ask for the install link on first open.");
+const shim = `<script>window.JP_BASE=${JSON.stringify(SITE)};window.JP_BUNDLED=true;${seed}</script>`;
 const i = html.indexOf("<head>");
 if (i < 0) throw new Error("No <head> to put the app setup in");
 html = html.slice(0, i + 6) + "\n" + shim + html.slice(i + 6);

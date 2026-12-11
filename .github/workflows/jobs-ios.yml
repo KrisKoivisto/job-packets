@@ -69,8 +69,12 @@ jobs:
             echo "::error::No App Store Connect app uses $BUNDLE_ID yet. Create it under Apps, New App (name Happy Jobs, since plain Jobs is taken on the App Store; this bundle id; SKU jobs. The home screen still says Jobs), then run this again."; exit 1
           fi
       - name: Put the screens inside the app
+        env:
+          # Same key as the install link, so the app opens unlocked after every update. Without it the app asks once.
+          JP_APP_KEY: ${{ secrets.JP_APP_KEY }}
         run: |
           node ../scripts/bundle-ios.mjs
+          if [ -n "$JP_APP_KEY" ]; then echo "- Opens unlocked: yes" >> "$GITHUB_STEP_SUMMARY"; else echo "::warning::No JP_APP_KEY secret: the app will ask for the install link."; fi
           P=ios/App/App/public
           grep -q 'window.JP_BASE' "$P/index.html" && grep -q 'JP_BUNDLED' "$P/index.html" && test -f "$P/icons/apple-touch-icon.png" || { echo "::error::The screens did not land in the app"; exit 1; }
           if grep -q '"url"' ios/App/App/capacitor.config.json; then echo "::error::The app still opens the website (server url in capacitor.config.json)"; exit 1; fi
