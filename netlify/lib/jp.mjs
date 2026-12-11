@@ -53,3 +53,14 @@ export async function writeState(state) {
 }
 export const files = () => getStore({ name: "jp-files", consistency: "strong" });
 export const OK_ID = /^[0-9a-f]{32}$/;
+
+// The Economy view's numbers: one more small blob, so the board's own state is never touched.
+export async function readEconomy() {
+  const e = (await store().get("economy", { type: "json" })) || {};
+  return { updated: e.updated || null, snap: e.snap || {}, series: e.series || {}, history: e.history || [] };
+}
+export async function writeEconomy(e) {
+  const next = { updated: new Date().toISOString(), snap: e.snap, series: e.series, history: e.history };
+  await store().setJSON("economy", next);
+  return next;
+}

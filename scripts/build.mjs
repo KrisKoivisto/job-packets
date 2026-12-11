@@ -18,6 +18,7 @@ if (!srcPath) throw new Error("Pass the path to the Claude page's index.html");
 const root = new URL("../", import.meta.url);
 let src = readFileSync(srcPath, "utf8");
 const runtime = readFileSync(new URL("src/runtime.js", root), "utf8");
+const econ = f => readFileSync(new URL("economy/" + f, root), "utf8");
 
 // Claude's host can wrap the page in a base document. Keep only the page's own.
 const docs = [...src.matchAll(/<!doctype html>/gi)].map(m => m.index);
@@ -94,7 +95,7 @@ const walk = dir => readdirSync(new URL(dir, root)).sort().flatMap(f => {
   if (f === "node_modules" || f === "index.html" || f.startsWith(".")) return [];
   return statSync(new URL(rel, root)).isDirectory() ? walk(rel + "/") : [rel];
 });
-for (const f of ["src/runtime.js", "scripts/build.mjs", "netlify.toml", "package.json", ...walk("netlify/"), ...walk("public/")]) h.update(f + "\0" + readFileSync(new URL(f, root)));
+for (const f of ["src/runtime.js", "scripts/build.mjs", "netlify.toml", "package.json", ...walk("economy/"), ...walk("netlify/"), ...walk("public/")]) h.update(f + "\0" + readFileSync(new URL(f, root)));
 const stamp = h.digest("hex").slice(0, 16);
 
 const head = `<!DOCTYPE html>
@@ -121,6 +122,7 @@ if(!window.JP_BASE)document.write('<link rel="manifest" href="'+(k?"/api/manifes
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 `;
 const shellCss = `
 /* app shell: the status bar sits on a dark band in both themes, and nothing hides under the notch or home bar */
@@ -130,10 +132,17 @@ html{-webkit-text-size-adjust:100%}
 body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 `;
 let body = src.slice(at);
-body = body.replace("</style>", shellCss + "</style>");
+body = body.replace("</style>", shellCss + econ("app.css") + econ("economy.css") + "</style>");
+// The Jobs | Economy switch and the Economy view sit at the top of the page, before the board.
+const wrapAt = body.indexOf('<div class="wrap">');
+if (wrapAt < 0) throw new Error("Build: no .wrap to put the Economy view in");
+const wrapEnd = wrapAt + '<div class="wrap">'.length;
+body = body.slice(0, wrapEnd) + `
+  <div class="vt" id="vt" role="group" aria-label="Jobs or Economy"><button data-vt="board" aria-pressed="true" type="button">Jobs</button><button data-vt="econ" aria-pressed="false" type="button">Economy</button></div>
+  <div id="econ-wrap" style="display:none"><div id="econ">${econ("markup.html")}</div></div>` + body.slice(wrapEnd);
 const sAt = body.indexOf("<script>");
 if (sAt < 0) throw new Error("Build: no <script>");
-body = body.slice(0, sAt) + "<script>\n" + runtime + "</script>\n" + body.slice(sAt);
+body = body.slice(0, sAt) + "<script>\n" + runtime + "</script>\n<script>\n" + econ("economy.js") + "</script>\n<script>\n" + econ("app.js") + "</script>\n" + body.slice(sAt);
 // Locked out (no key on this device)? Offer a box to paste the install link, so it's never a dead end.
 const unlock = `<script>
 if (!window.JP_KEY) {
@@ -212,7 +221,7 @@ writeFileSync(new URL("public/index.html", root), html);
 // So every deploy carries its own code: netlify/functions/sync.mjs hands this file to the refresh key at /api/sync/src.
 // Everything a rebuild and a deploy need, and nothing the build makes itself (public/index.html, seed/).
 const pack = {};
-for (const f of ["package.json", "package-lock.json", "netlify.toml", "scripts/build.mjs", "src/runtime.js", ...walk("netlify/"), ...walk("public/")]) pack[f] = readFileSync(new URL(f, root)).toString("base64");
+for (const f of ["package.json", "package-lock.json", "netlify.toml", "scripts/build.mjs", "src/runtime.js", ...walk("economy/"), ...walk("netlify/"), ...walk("public/")]) pack[f] = readFileSync(new URL(f, root)).toString("base64");
 mkdirSync(new URL(".bundle/", root), { recursive: true });
 writeFileSync(new URL(".bundle/src.mjs", root), "export default " + JSON.stringify(pack) + ";\n");
 console.log(JSON.stringify({ build: stamp, lifted: names, logoKeys: config.keys.length }));

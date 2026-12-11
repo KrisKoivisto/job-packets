@@ -29,6 +29,7 @@ const need = [
   ["localStorage.setItem('jp_key', k)", "the unlock box for the app"],
   ["blobUrl(SPRITE)", "the company logos (blobUrl)"],
   ["jp_zoom", "the text size control"],
+  ['id="econ-wrap"', "the Economy view (Jobs | Economy switch)"],
 ];
 for (const [s, what] of need) if (!html.includes(s)) throw new Error(`The page is missing ${what}. Deploy the new build to the site first (node scripts/build.mjs, then the Netlify deploy), then bundle again.`);
 if (html.length < 40000) throw new Error("That page is too small to be the Jobs board (" + html.length + " bytes)");
