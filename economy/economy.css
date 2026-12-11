@@ -182,3 +182,47 @@
 #econ .grid{align-items:stretch}
 #econ .empty{margin-top:0}
 #econ .meta{font-size:inherit;color:inherit}
+
+/* Dec 11: ELI5 switch, collapsible This week, Seattle vs US bars, bigger charts on big screens */
+#econ .hr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#econ .eli-t{font:800 13px/1 var(--f-b);letter-spacing:.04em;padding:9px 14px;min-height:36px;border-radius:999px;border:2px solid var(--acc-text);background:transparent;color:var(--acc-text);cursor:pointer}
+#econ .eli-t[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+#econ .eli{display:none}
+#econ.eli5 .eli{display:block;margin:6px 0;padding:6px 9px;border-left:3px solid var(--acc-text);background:var(--panel2);border-radius:0 6px 6px 0;font:700 13px/1.4 var(--f-b);color:var(--fg)}
+#econ.eli5 .call .eli{background:rgba(0,0,0,.12);color:var(--acc-ink);border-left-color:var(--acc-ink)}
+#econ.eli5 .secbody>.eli{font-size:14px;margin:0 0 8px}
+#econ .call details.wk>summary{display:flex;align-items:baseline;gap:8px;cursor:pointer;list-style:none;opacity:1;font:inherit}
+#econ .call details.wk>summary::-webkit-details-marker{display:none}
+#econ .call details.wk>summary h3{margin:0}
+#econ .call details.wk>summary span{font:800 12px var(--f-b);opacity:.75}
+#econ .call details.wk>summary::after{content:"+";margin-left:auto;font:800 18px var(--f-b)}
+#econ .call details.wk[open]>summary::after{content:"\2013"}
+#econ .call details.wk ol{margin-top:6px}
+#econ .vs .hb{margin:6px 0}
+#econ .vs .hb .t{height:16px}
+#econ details.in[data-sec=pulse_us]>summary{font-size:13px;color:var(--fg)}
+@media (min-width:1100px){
+#econ{font-size:15px}
+#econ main{max-width:min(2200px,96vw)}
+#econ .charts{grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:12px}
+#econ .grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+#econ .grid.w{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+#econ .card svg:not(.spark):not(.lc){max-height:none!important}
+#econ .card svg.lc{max-height:300px!important}
+#econ .card .name{font-size:15px}
+#econ .hb,#econ .dv{font-size:14px}
+#econ .legend{font-size:13px}
+#econ .src,#econ .bl{font-size:13.5px}
+#econ svg.spark{height:46px}
+#econ .temp{grid-template-columns:minmax(220px,300px) 1fr}
+#econ .gauge svg{max-width:280px}
+#econ .tiles .num{font-size:34px}
+#econ details.sec>summary h2{font-size:30px}
+}
+@media (min-width:1700px){
+#econ{font-size:16px}
+#econ .charts{grid-template-columns:repeat(auto-fit,minmax(560px,1fr))}
+#econ .card .name{font-size:16px}
+#econ .hb,#econ .dv{font-size:15px}
+#econ .src,#econ .bl,#econ .legend{font-size:14.5px}
+}

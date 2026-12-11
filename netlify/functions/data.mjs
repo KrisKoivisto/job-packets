@@ -3,7 +3,7 @@
 // POST /api/data  { op: "set" | "update" | "delete", path, data }  -> { rev }
 // Paths are "roles/<id>" and "config/app". A change the app makes to a role is also kept in an outbox,
 // so the sync can carry it back to where the job runs write (see sync.mjs).
-import { json, authed, readRev, readState, writeState, withCors } from "../lib/jp.mjs";
+import { json, authed, syncAuthed, readRev, readState, writeState, withCors } from "../lib/jp.mjs";
 
 export const config = { path: "/api/data" };
 
@@ -26,7 +26,8 @@ function apply(state, w) {
 }
 
 export default withCors(async req => {
-  if (!authed(req)) return json({ error: "Not allowed." }, 403);
+  // The refresh key may read the board (never write it): the Economy view's daily refresh counts the live statuses.
+  if (!(authed(req) || (req.method === "GET" && syncAuthed(req)))) return json({ error: "Not allowed." }, 403);
   try {
     if (req.method === "GET") {
       const rev = await readRev();

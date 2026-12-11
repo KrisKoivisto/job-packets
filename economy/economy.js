@@ -4,12 +4,114 @@ var $=function(s){return root.querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var num=function(x){return Number(x).toLocaleString('en-US')};
 var lk=function(u,t){u=String(u||'');return /^https:\/\//.test(u)?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t)+'</a>':esc(t)};
-var S={},SER={},HIST=[],loaded=false,TODAY=new Date(),UID=0;
+var S={},SER={},HIST=[],BOARD=null,loaded=false,TODAY=new Date(),UID=0;
+/* ELI5: plain-English lines, shown when the ELI5 switch is on (Kris, Dec 11: "half this shit I don't understand") */
+var ELI={
+ call:"ZIG means keep doing what you're doing. ZAG means switch lanes. The lane is the way of making money that scores best right now.",
+ sec_funnel:"Your job hunt is a pipe. Roles go in the top, offers come out the bottom. Where it gets skinny is where to fix.",
+ sec_sweet:"Four ways you could make money. Each one is graded on: does it fit you, do companies want it, how crowded is it, and how fast does it pay.",
+ sec_geo:"Is Seattle hiring better or worse than the whole country? Red means Seattle is worse.",
+ sec_pulse:"The job market's vital signs. Seattle first, then remote jobs, then the whole US. Green dot means it's getting better for people looking for work.",
+ sec_frac:"Fractional means a company rents a senior leader part-time, like a comms chief 2 days a week. These are the hourly rates those people charge.",
+ sec_money:"Who is actually earning more this year, and who isn't.",
+ sec_lay:"Who is cutting jobs, and whether the company itself said AI was the reason.",
+ sec_mix:"How people work now: full-time, part-time, freelance, contract.",
+ sec_appdev:"Lots of people started building apps with AI. This checks whether anyone is making money from it.",
+ gauge:"The needle sums up the US market. Warming means more jobs and fewer layoffs. Cooling means the opposite.",
+ // US numbers
+ jolts_open:"How many jobs US companies are trying to fill right now.",
+ unemployed:"How many people want a job and don't have one.",
+ unrate:"Out of every 100 people working or looking, how many are out of work.",
+ u6:"Unemployment plus people stuck part-time who want full-time, plus people who gave up looking. The fuller pain number.",
+ hires:"How many people got hired last month.",
+ quits:"How many people quit on purpose. People quit when they're sure they'll land something better, so more quits is a good sign.",
+ layoffs:"How many people got let go last month.",
+ payrolls:"Total jobs on company payrolls. This is the headline jobs number on the news.",
+ selfemp:"People who work for themselves with no company behind them. Freelancers and one-person shops.",
+ multijob:"Share of workers holding more than one job. Side hustles.",
+ temp:"Jobs filled through staffing agencies. Companies hire temps first when they're unsure about the future.",
+ ptecon:"People working part-time who want full-time but can't get it.",
+ fulltime:"People with full-time jobs.",parttime:"People with part-time jobs.",employed:"Everyone with any job.",
+ ahe:"Average pay per hour for people working at private companies.",
+ hire_rate:"Hires as a share of all jobs. Higher means companies are adding people faster.",
+ quit_rate:"Quits as a share of all jobs. Higher means workers feel confident.",
+ layoff_rate:"Layoffs as a share of all jobs.",
+ initial_claims:"New people filing for unemployment this week. The fastest warning light there is.",
+ openings_per_unemployed:"Open jobs divided by people looking. Above 1 means more jobs than job seekers.",
+ wage_yoy:"How much more pay is than a year ago.",
+ cpi_yoy:"How much more stuff costs than a year ago. That's inflation.",
+ real_wage_yoy:"Pay growth minus price growth. Below zero means your money buys less than last year.",
+ indeed_all:"Job ads on Indeed vs February 2020. 100 means the same as right before COVID. 80 means 20% fewer ads.",
+ indeed_comms:"Media and comms job ads vs February 2020. Your lane. 66 means about a third fewer ads than before COVID.",
+ indeed_mkt:"Marketing job ads vs February 2020. 100 is the pre-COVID level.",
+ indeed_mgmt:"Management job ads vs February 2020. 100 is the pre-COVID level.",
+ indeed_sw:"Software developer job ads vs February 2020. 100 is the pre-COVID level.",
+ indeed_data:"Data and analytics job ads vs February 2020.",
+ indeed_arts:"Arts and entertainment job ads vs February 2020.",
+ // Seattle
+ sea_unrate:"Out of every 100 people working or looking in the Seattle area, how many are out of work.",
+ sea_jobs:"Are there more jobs in the Seattle area than a year ago? Plus means yes.",
+ sea_info:"Jobs at Seattle tech, media and publishing companies vs a year ago. The closest local count to your world.",
+ sea_pbs:"Jobs at Seattle agencies, consultancies and PR firms vs a year ago. Where contract comms work comes from.",
+ wa_claims:"New unemployment filings in Washington vs the same weeks last year. Minus means fewer people losing jobs. Good.",
+ sea_postings:"Job ads in the Seattle area vs February 2020. 100 means the same as before COVID.",
+ // Remote
+ remote_share:"Out of every 100 US job ads, how many offer remote or hybrid.",
+ remote_media:"Out of every 100 media and comms job ads, how many offer remote or hybrid.",
+ remote_mkt:"Out of every 100 marketing job ads, how many offer remote or hybrid.",
+ remote_search:"Out of every 100 job searches, how many ask for remote or hybrid. More searches means more competition.",
+ remote_crowd:"Above 1 means more people are fighting over each remote job than its fair share. Below 1 means remote jobs are less crowded than you'd think.",
+ // Manual items
+ challenger:"Challenger is a firm that counts every layoff companies announce each month. It's announcements, not people actually let go yet.",
+ techlayoffs:"A running count of tech workers laid off this year, from a site that tracks company announcements.",
+ gf_posts:"How many part-time executive jobs got posted each month on one big platform.",
+ gf_ratio:"Jobs vs people. 1.0 means one job for every person looking. Higher means companies are fighting for talent.",
+ gf_size:"What size companies hire part-time executives. Smaller companies hire them because they can't afford a full-time one.",
+ gf_mode:"How many of those part-time executive jobs mix remote and in-office.",
+ gf_rates:"What a part-time communications chief charges per hour.",
+ gf_how:"How part-time executives find their clients. Mostly people they already know.",
+ mbo:"Americans who work for themselves at least part of the time.",
+ upwork:"Skilled office-type workers who freelance on the side or full-time.",
+ bls_ic:"Of everyone with a job, how many work as independent contractors. The government's count.",
+ so_org1:"Developers who work alone, a company of one.",
+ as_h1:"How many brand-new apps hit the App Store in the first half of the year.",
+ as_q1:"New apps in January to March.",
+ as_dl:"How many times people downloaded apps. If apps double and downloads don't, each app gets less.",
+ nyt_two:"Two people who built their first apps with AI, and what they actually earned.",
+ gh_agents:"Code changes on GitHub that an AI started, not a person.",
+ gh_fields:"What jobs new coders have outside of coding.",
+ so_ai:"Developers who use an AI helper every day.",
+ lovable:"Lovable builds apps from typed instructions. Annualized revenue means this month's sales times 12.",
+ replit:"Replit is a website where you build apps, now with AI. This is how many people signed up.",
+ claudecode:"Claude Code is the tool building your apps. Annualized revenue means this month's sales times 12.",
+ trends:"How often people Google 'vibe coding'. Vibe coding means building an app by telling an AI what you want.",
+ cats:"Which kinds of apps people are building most.",
+ devs:"New people signing up to sell apps on the App Store.",
+ kris:"Your own apps.",
+ gf_income:"Part-time executives who make less than they did in their last full-time job.",
+ gf_trend:"Did the average hourly rate go up or down since spring?",
+ mbo_100k:"People working for themselves who make $100K or more a year.",
+ apple_dev:"All the money that flowed through the App Store. Most of it goes to big companies, not solo builders.",
+ ai_builders:"What first-time AI app builders actually made.",
+ creator:"What creators, gig workers and freelancers earn.",
+ // Terms
+ t_cited:"Cited AI: the company itself said AI was a reason. Not cited: it gave other reasons. Unclear: it gave none.",
+ t_retainer:"A retainer is a flat monthly fee for a set amount of work, instead of billing by the hour.",
+ t_rel:"Reliability 5 is a government number. 1 is a guess. Scope says where the number applies: Seattle, the US, or the world.",
+ t_lanes:"Fit: are you good at it. Demand: do companies want it. Open field: how crowded it is. Speed: how fast it pays.",
+ t_golden:"Your fit score grades each role 0 to 100 on how well it matches you. 72 and up is golden.",
+ t_named:"A named contact is a real person at the company you can reach out to. Applications with one get answers way more often.",
+ t_bench:"A benchmark is what others charge. It's a yardstick, not a price you have to take."
+};
+function eli(k){var t=ELI[k];return t?'<div class="eli">'+esc(t)+'</div>':''}
+var ELION=false;try{ELION=localStorage.getItem('econ_eli5')==='1'}catch(e){}
+function eliSet(on){ELION=on;root.classList.toggle('eli5',on);var b=$('#e-eli');if(b)b.setAttribute('aria-pressed',String(on));try{localStorage.setItem('econ_eli5',on?'1':'0')}catch(e){}}
+eliSet(ELION);root.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#e-eli');if(b)eliSet(!ELION)});
 $('#e-today').textContent=TODAY.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
 function days(d){return Math.round((TODAY-new Date(d+'T12:00:00'))/864e5)}
 function fmtDate(d){if(!d)return '';var x=new Date(d+'T12:00:00');return isNaN(x)?d:x.toLocaleDateString('en-US',{month:'short',day:'numeric'})}
 function fmt(m){var v=m.value,u=m.unit;
-  if(u==='%')return v.toFixed(1)+'%';
+  if(u==='%')return (m.signed&&v>0?'+':'')+v.toFixed(1)+'%';
   if(u==='K'){if(v>=1000)return (v/1000).toFixed(v>=100000?1:2)+'M';return v.toFixed(0)+'K'}
   if(u==='$')return '$'+v.toFixed(2);
   if(u==='idx')return v.toFixed(1);
@@ -54,15 +156,15 @@ function bubbles(rows){var W=320,H=132,t0=new Date('2026-01-01T12:00:00'),t1=new
 function rangeBars(roles,lo0,hi0){return '<div style="display:flex;flex-direction:column;gap:7px">'+roles.map(function(r){var a=(r.lo-lo0)/(hi0-lo0)*100,b=(r.hi-lo0)/(hi0-lo0)*100,m=(r.rate-lo0)/(hi0-lo0)*100,me=/Communications/.test(r.role);
   return '<div class="hb" style="grid-template-columns:minmax(96px,34%) 1fr 46px"><span>'+esc(r.role.replace('Chief ','').replace(' Officer',''))+(/Communications/.test(r.role)?' (CCO)':'')+(/^Chief Mark/.test(r.role)?' (CMO)':'')+'</span><div class="t" style="position:relative;height:14px"><i style="position:absolute;left:'+a.toFixed(1)+'%;width:'+(b-a).toFixed(1)+'%;background:'+(me?'var(--acc)':'var(--mut)')+';opacity:.55"></i><i style="position:absolute;left:'+m.toFixed(1)+'%;width:3px;background:'+(me?'var(--acc)':'var(--fg)')+';border-radius:0;height:100%"></i></div><b>$'+r.rate+'</b></div>'}).join('')+'</div>'}
 /* ---- sections ---- */
-var HD={},OPEN={},DEF={funnel:1,sweet:1,geo:1,pulse:1};
+var HD={},OPEN={},DEF={funnel:1,sweet:1,geo:1,pulse:1,week:1};try{OPEN=JSON.parse(localStorage.getItem('econ_open')||'{}')||{}}catch(e){OPEN={}}
 function head(t,p,b){HD={t:t,b:b||''};return p?'<p class="desc">'+esc(p)+'</p>':''}
-function wrapSec(id,h){var o=OPEN[id]!==undefined?OPEN[id]:!!DEF[id];return '<details class="sec" data-sec="'+id+'"'+(o?' open':'')+'><summary><h2>'+esc(HD.t)+'</h2><span class="blurb">'+esc(HD.b)+'</span></summary><div class="secbody">'+h+'</div></details>'}
-document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.dataset&&d.dataset.sec)OPEN[d.dataset.sec]=d.open},true);
+function wrapSec(id,h){var o=OPEN[id]!==undefined?OPEN[id]:!!DEF[id];return '<details class="sec" data-sec="'+id+'"'+(o?' open':'')+'><summary><h2>'+esc(HD.t)+'</h2><span class="blurb">'+esc(HD.b)+'</span></summary><div class="secbody">'+eli('sec_'+id)+h+'</div></details>'}
+root.addEventListener('toggle',function(e){var d=e.target;if(d&&d.dataset&&d.dataset.sec){OPEN[d.dataset.sec]=d.open;try{localStorage.setItem('econ_open',JSON.stringify(OPEN))}catch(x){}}},true);
 function items(block,sub){var m=S.manual;if(!m||!m.items)return [];return m.items.filter(function(i){return i.block===block&&(!sub||i.sub===sub)})}
 function metric(m){var st=stale(m);
-  return '<div class="card" title="'+esc(m.note)+'"><div class="row"><div class="name">'+esc(m.label)+'</div><span class="dot '+esc(m.light)+'" title="'+esc(({green:'Good move',yellow:'Flat',red:'Bad move',gray:'Context'})[m.light]||'')+' over 90 days"></span></div><div class="val">'+esc(fmt(m))+'</div><div class="dls">'+dl('30d',m.d30,m)+dl('90d',m.d90,m)+dl('1y',m.dy,m)+'</div>'+spark(m.id)+sr(m)+'<div class="src">'+chip('MEASURED')+' '+lk(m.link,'source')+' · '+esc(fmtDate(m.asof))+(st?' <span class="pill warn">stale</span>':'')+'</div></div>'}
+  return '<div class="card" title="'+esc(m.note)+'"><div class="row"><div class="name">'+esc(m.label)+'</div><span class="dot '+esc(m.light)+'" title="'+esc(({green:'Good move',yellow:'Flat',red:'Bad move',gray:'Context'})[m.light]||'')+' over 90 days"></span></div><div class="val">'+esc(fmt(m))+(m.value_raw?'<small>'+num(m.value_raw)+' a week</small>':'')+'</div>'+eli(m.id)+'<div class="dls">'+dl('30d',m.d30,m)+dl('90d',m.d90,m)+dl('1y',m.dy,m)+'</div>'+spark(m.id)+sr(m)+'<div class="src">'+chip('MEASURED')+' '+lk(m.link,'source')+' · '+esc(fmtDate(m.asof))+(st?' <span class="pill warn">stale</span>':'')+'</div></div>'}
 function itemCard(it){var ng=it.tag==='NOGOOD',st=it.stale&&it.asof&&days(it.asof)>it.stale,pm=/^(\d+(\.\d+)?)%$/.exec(it.value||'');
-  return '<div class="card'+(ng?' dash':'')+'"><div class="ihead">'+(pm?ring(parseFloat(pm[1]),''):'')+'<div><div class="name">'+esc(it.label)+'</div><div>'+chip(it.tag)+'</div></div></div>'+(it.value&&!pm?'<div class="val" style="font-size:'+(String(it.value).length>9?'24':'30')+'px">'+esc(it.value)+(it.unit?'<small>'+esc(it.unit)+'</small>':'')+'</div>':'')+(pm&&it.unit?'<div class="src">'+esc(it.unit)+'</div>':'')+bl(it.note,3)+sr(it,true)+'<div class="src">'+(it.link?lk(it.link,it.src||'source'):esc(it.src||''))+(it.asof?' · '+esc(fmtDate(it.asof)):'')+(st?' <span class="pill warn">stale</span>':'')+'</div></div>'}
+  return '<div class="card'+(ng?' dash':'')+'"><div class="ihead">'+(pm?ring(parseFloat(pm[1]),''):'')+'<div><div class="name">'+esc(it.label)+'</div><div>'+chip(it.tag)+'</div></div></div>'+(it.value&&!pm?'<div class="val" style="font-size:'+(String(it.value).length>9?'24':'30')+'px">'+esc(it.value)+(it.unit?'<small>'+esc(it.unit)+'</small>':'')+'</div>':'')+(pm&&it.unit?'<div class="src">'+esc(it.unit)+'</div>':'')+eli(it.id)+bl(it.note,3)+sr(it,true)+'<div class="src">'+(it.link?lk(it.link,it.src||'source'):esc(it.src||''))+(it.asof?' · '+esc(fmtDate(it.asof)):'')+(st?' <span class="pill warn">stale</span>':'')+'</div></div>'}
 function grp(title,ids,P){var cs=ids.map(function(i){return P[i]}).filter(Boolean).map(metric).join('');return cs?'<div class="sub">'+esc(title)+'</div><div class="grid">'+cs+'</div>':''}
 function tempOf(P){var key=['jolts_open','openings_per_unemployed','unrate','hires','quits','layoffs','initial_claims','indeed_all','indeed_mgmt'],g=0,r=0;
   key.forEach(function(k){if(P[k]){if(P[k].light==='green')g++;if(P[k].light==='red')r++}});
@@ -75,10 +177,10 @@ function renderStatus(){var meta=S.meta||{},p=(S.pulse||{}).metrics||{},ns=0,nm=
 
 function renderCall(){var c=S.call;if(!c)return;
   var why=(c.why||[]).map(function(x){return '<li>'+esc(x)+'</li>'}).join(''),wk=(c.thisWeek||[]).map(function(x){return '<li>'+esc(x)+'</li>'}).join(''),hd=(c.hedges||[]).map(esc).join(' · ');
-  $('#e-call').innerHTML='<div class="call"><div class="row1"><div class="big">'+esc(c.call||'?')+'</div><div><div class="cl">'+esc(c.lane||'')+' · '+esc(c.confidence||'')+' confidence · '+esc(fmtDate(c.asof))+'</div><p>'+esc(c.headline||'')+'</p></div></div><div class="wk"><h3>This week</h3><ol>'+wk+'</ol></div><details><summary>Why, and what to doubt</summary><ul style="margin-top:6px">'+why+'</ul><div class="small">ZIG = stay the course. ZAG = change lane. Hedges: '+hd+'</div></details></div>'}
+  $('#e-call').innerHTML='<div class="call"><div class="row1"><div class="big">'+esc(c.call||'?')+'</div><div><div class="cl">'+esc(c.lane||'')+' · '+esc(c.confidence||'')+' confidence · '+esc(fmtDate(c.asof))+'</div><p>'+esc(c.headline||'')+'</p>'+eli('call')+'</div></div><details class="wk" data-sec="week"'+((OPEN.week!==undefined?OPEN.week:true)?' open':'')+'><summary><h3>This week</h3><span>'+(c.thisWeek||[]).length+' moves</span></summary><ol>'+wk+'</ol></details><details><summary>Why, and what to doubt</summary><ul style="margin-top:6px">'+why+'</ul><div class="small">ZIG = stay the course. ZAG = change lane. Hedges: '+hd+'</div></details></div>'}
 
 function funnelStages(F){var s=F.stages||{},st=[{l:'Roles found',v:s.found,c:'var(--mut)'},{l:'Still live',v:s.live,c:'var(--fg)'},{l:'Packet built or applied',v:s.pursued,c:'var(--info)'},{l:'Applied',v:s.applied,c:'var(--acc)'},{l:'Replies logged',v:s.replies||0,c:'var(--good)'}],mx=st[0].v||1,prev=null;
-  return '<div class="fn">'+st.map(function(x){var w=Math.max(x.v/mx*100,7),pc=prev==null?'start':(prev?Math.round(x.v/prev*100)+'% of the step above':'');prev=x.v;return '<div class="fr2"><div class="fbar" style="width:'+w.toFixed(1)+'%;background:'+x.c+'">'+x.v+'</div><div class="fl">'+esc(x.l)+'<i>'+pc+'</i></div></div>'}).join('')+'</div>'}
+  return '<div class="fn">'+st.map(function(x){var w=Math.max(x.v/mx*100,7),pc=prev==null?'start':(prev?Math.round(x.v/prev*100)+'% of the step above':'');prev=x.v;return '<div class="fr2"><div class="fbar" style="width:'+w.toFixed(1)+'%;background:'+x.c+(x.c==='var(--fg)'?';color:var(--bg)':'')+'">'+x.v+'</div><div class="fl">'+esc(x.l)+'<i>'+pc+'</i></div></div>'}).join('')+'</div>'}
 function scoreHist(bins){var W=300,H=124,pb=18,pt=16,mx=Math.max.apply(null,bins.map(function(b){return b.applied+b.open+b.other}).concat([1])),bw=W/bins.length,o='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;max-height:180px" role="img" aria-label="Roles by fit score, split by applied, open and other">';
   bins.forEach(function(b,i){var x=i*bw+bw*.1,w=bw*.8,y=H-pb;[['applied','var(--acc)'],['open','var(--fg)'],['other','var(--mut)']].forEach(function(p){var h=(H-pb-pt)*b[p[0]]/mx;y-=h;if(h>0)o+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+p[1]+'"/>'});o+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(H-5)+'" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="700" font-size="9" fill="var(--mut)">'+b.lo+'</text>'});
   var gx=((72-bins[0].lo)/(bins.length*5))*W;o+='<line x1="'+gx.toFixed(1)+'" x2="'+gx.toFixed(1)+'" y1="'+(pt-8)+'" y2="'+(H-pb)+'" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="3 3"/><text x="'+(gx+4).toFixed(1)+'" y="'+(pt-2)+'" font-family="Manrope,sans-serif" font-weight="800" font-size="9" fill="var(--warn)">Golden 72+</text>';
@@ -94,7 +196,8 @@ function scatter(items){var W=300,H=150,pl=26,pb=18,pt=8,pr=10,mxn=Math.max.appl
   var top=items.slice().sort(function(a,b){return b.avg-a.avg}).slice(0,5).map(function(i){return i.k});
   items.forEach(function(i){var x=X(i.n),y=Y(Math.max(lo,Math.min(hi,i.avg)));o+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(4+Math.min(8,i.n/3)).toFixed(1)+'" fill="'+(top.indexOf(i.k)>=0?'var(--acc)':'var(--fg)')+'" fill-opacity=".7" stroke="var(--fg)"><title>'+esc(i.k+': '+i.n+' roles, avg '+i.avg)+'</title></circle>'+(top.indexOf(i.k)>=0?'<text x="'+(x+8).toFixed(1)+'" y="'+(y-6).toFixed(1)+'" font-family="Manrope,sans-serif" font-weight="800" font-size="8.5" fill="var(--fg)">'+esc(i.k)+'</text>':'')});
   return o+'</svg>'}
-function renderFunnel(){var F=S.funnel;if(!F)return;var st=F.status||{},sg=F.stages||{};
+function liveOpen(list){if(!BOARD)return list;return (list||[]).filter(function(r){var b=r.id&&BOARD.byId[r.id];if(!b)b=BOARD.byKey[(r.co+'|'+r.role).toLowerCase()]||BOARD.byUrl[r.url||'-'];return !b||b==='Not applied'})}
+function renderFunnel(){var F=S.funnel;if(!F)return;var st=F.status||{},sg=F.stages||{},TOP=liveOpen(F.top_open);
   function n(num,l,sub){return '<div class="tile"><div class="lbl">'+esc(l)+'</div><div class="num">'+esc(num)+'</div><div class="s">'+esc(sub||'')+'</div></div>'}
   var wk=F.weekly||[],last=wk.length?wk[wk.length-1].n:0;
   var h=head('Your funnel','',F.applied+' applied ('+F.applied7+' this week) · '+F.open_roles+' open · '+F.contract_open+' contract open · no replies logged');
@@ -102,9 +205,9 @@ function renderFunnel(){var F=S.funnel;if(!F)return;var st=F.status||{},sg=F.sta
   h+='<div class="tiles">'+n(F.found,'Roles found')+n(F.packaged,'Packets built','of '+F.built+' built')+n(F.applied,'Applied',F.applied7+' in 7 days')+n(F.open_roles,'Open')+n(F.golden,'Golden fit, 72+')+n(F.contract_roles,'Contract',F.contract_open+' open')+'</div>';
   var cp=F.applied?Math.round((F.named_applied||0)/F.applied*100):0;
   h+='<div class="charts"><div class="card"><div class="name">The funnel</div>'+funnelStages(F)+'<ul class="bl"><li>No interview, rejection or offer is logged in the Tracker</li><li>Replies go to your me.com inbox, which this page cannot read. Log them in the Tracker and this counts them</li></ul></div>'
-   +(F.top_open&&F.top_open.length?'<div class="card"><div class="name">Best open roles to work next</div>'+topOpen(F.top_open)+'<div class="src">Highest fit score among roles you have not applied to. Score 72+ is golden.</div></div>':'')
+   +(TOP&&TOP.length?'<div class="card"><div class="name">Best open roles to work next</div>'+topOpen(TOP)+'<div class="src">Highest fit score among roles still marked Not applied on your board'+(BOARD?', checked live just now':'')+'. Score 72+ is golden.</div>'+eli('t_golden')+'</div>':'')
    +(wk.length?'<div class="card"><div class="name">Applications per week</div>'+pace(wk)+'<ul class="bl"><li>Last 7 days: '+last+'. Your rule is 6 to 10 a week</li><li>The rule says fewer applications and more people, with at least half paired with a named contact</li></ul></div>':'')
-   +'<div class="card"><div class="name">Applications with a named contact</div><div class="ihead">'+ring(cp,'target 50%',cp>=50?'var(--good)':'var(--bad)')+'<div class="val">'+(F.named_applied||0)+'<small>of '+F.applied+' applied</small></div></div><ul class="bl"><li>'+(F.named_open||0)+' open roles already have a named contact. Start there</li><li>Referred candidates convert about 11x better than cold applies (Greenhouse, in BRAIN_JOBS)</li></ul></div>'
+   +'<div class="card"><div class="name">Applications with a named contact</div><div class="ihead">'+ring(cp,'target 50%',cp>=50?'var(--good)':'var(--bad)')+'<div class="val">'+(F.named_applied||0)+'<small>of '+F.applied+' applied</small></div></div>'+eli('t_named')+'<ul class="bl"><li>'+(F.named_open||0)+' open roles already have a named contact. Start there</li><li>Referred candidates convert about 11x better than cold applies (Greenhouse, in BRAIN_JOBS)</li></ul></div>'
    +(F.score_bins?'<div class="card"><div class="name">Where your roles score</div>'+scoreHist(F.score_bins)+'<ul class="bl"><li>Most of what you apply to is 60 to 75. The 31 golden roles are the ones to push</li></ul></div>':'')+'</div>';
   var mo=(F.applied_by_month||[]).map(function(a){return {l:a[0].slice(5),v:a[1]}});
   var modeParts=[{l:'Remote',c:'var(--acc)'},{l:'Onsite',c:'var(--fg)'},{l:'Hybrid',c:'var(--info)'},{l:'Not stated',c:'var(--mut)'}].map(function(p){p.v=(F.by_mode||{})[p.l]||0;return p}).filter(function(p){return p.v>0});
@@ -144,44 +247,43 @@ function rateReality(F,FR){var rs=(F&&F.contract_rates)||[];if(!rs.length)return
 function renderSweet(){var L=S.lanes;if(!L)return;var top=L.lanes[0],sw=S.sweet||{};
   var h=head('Your sweet spot','Four lanes, rated 1 to 3 on fit, demand, open field and speed to money. The charts show how the ranking is built and whether it survives different weights.','Best lane: '+lname(top)+' · '+top.score+'');
   var sc_=scenarios(L);HD.b+=window.__econHold?' · holds under every weighting I tried':' · slips under some weightings';
-  h+='<div class="charts"><div class="card"><div class="name">Lane shapes</div>'+radar(L)+'<div class="src">Further out is stronger. The lime shape is the best lane.</div></div>'
+  h+='<div class="charts"><div class="card"><div class="name">Lane shapes</div>'+eli('t_lanes')+radar(L)+'<div class="src">Further out is stronger. The lime shape is the best lane.</div></div>'
    +'<div class="card"><div class="name">What builds each score</div>'+contrib(L)+'<div class="src">Each bar is the weighted points from the four factors.</div></div>'
    +'<div class="card"><div class="name">Does the ranking hold?</div>'+sc_+'</div>'
    +'<div class="card"><div class="name">How well each rating is backed</div>'+evidence(L)+'<div class="src">Measured and estimate ratings are firmer than judgment.</div></div>'
-   +(S.funnel&&S.funnel.contract_rates&&S.funnel.contract_rates.length?'<div class="card"><div class="name">Contract roles you found vs the fractional benchmark</div><div class="meta"><span class="chip sc">Your board, vs global platform</span>'+rel(3,'Your board is exact. The benchmark is one vendor.')+'</div>'+rateReality(S.funnel,S.frac)+'<ul class="bl"><li>Roles found on job boards pay well under the benchmark</li><li>That gap is the case for network-sourced fractional work. Benchmarks only, the price is yours</li></ul></div>':'')+'</div>';
+   +(S.funnel&&S.funnel.contract_rates&&S.funnel.contract_rates.length?'<div class="card"><div class="name">Contract roles you found vs the fractional benchmark</div><div class="meta"><span class="chip sc">Your board, vs global platform</span>'+rel(3,'Your board is exact. The benchmark is one vendor.')+'</div>'+rateReality(S.funnel,S.frac)+eli('t_bench')+'<ul class="bl"><li>Roles found on job boards pay well under the benchmark</li><li>That gap is the case for network-sourced fractional work. Benchmarks only, the price is yours</li></ul></div>':'')+'</div>';
   if(sw.proof&&sw.proof.length)h+='<div class="sub">Proof you bring</div><div class="proof">'+sw.proof.map(function(p){return '<div class="pf"><b>'+esc(p.big)+'</b><span>'+esc(p.label)+'</span></div>'}).join('')+'</div>'+sr({scope:'Personal',rel:(sw.proofRel||[5])[0],relWhy:(sw.proofRel||[0,''])[1]},true);
   h+='<div class="lanes">'+L.lanes.map(function(l,i){return '<details class="lane'+(i===0?' win':'')+'"><summary><div class="lt"><span class="n">'+(i===0?'★ ':'')+esc(l.name)+'</span><span class="sc">'+esc(l.score)+'</span></div><div class="lbar"><i style="width:'+l.score+'%"></i></div><div class="fr">'+FAC.map(function(k){return '<span>'+FNM[k]+' '+pips(l[k].r)+'</span>'}).join('')+'</div></summary><p class="src" style="margin:6px 0 2px">'+esc(l.sub)+'</p><ul class="bl fg" style="margin-top:4px">'+FAC.map(function(k){return '<li><b>'+FNM[k]+'</b> '+chip(l[k].tag)+' '+esc(l[k].why)+'</li>'}).join('')+'</ul></details>'}).join('')+'</div>';
   if(sw.summary)h+='<details class="in"><summary>Where the lanes overlap: '+esc(sw.summary||'')+'</summary><ul class="bl fg" style="margin:4px 0 8px">'+(sw.points||[]).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></details>';
   $('#e-sweet').innerHTML=wrapSec('sweet',h)}
 
 function lineChart(G,ids,cl){var W=320,H=100,pad=4,all=[];ids.forEach(function(i){(G.lines[i]||[]).forEach(function(p){all.push(p[1])})});if(!all.length)return '';var mn=Math.min.apply(null,all),mx=Math.max.apply(null,all),r=(mx-mn)||1;
-  var o='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;max-height:170px" role="img" aria-label="Indeed postings, Seattle area against the region and the US, last year"><line x1="0" y1="'+(H-pad)+'" x2="'+W+'" y2="'+(H-pad)+'" stroke="var(--line)"/>';
+  var o='<svg class="lc" viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;max-height:170px" role="img" aria-label="Indeed postings, Seattle area against the region and the US, last year"><line x1="0" y1="'+(H-pad)+'" x2="'+W+'" y2="'+(H-pad)+'" stroke="var(--line)"/>';
   ids.forEach(function(i){var p=G.lines[i];if(!p||p.length<2)return;var pts=p.map(function(a,k){return (pad+k*(W-2*pad)/(p.length-1)).toFixed(1)+','+(H-pad-(a[1]-mn)/r*(H-2*pad)).toFixed(1)}).join(' ');
     o+='<polyline points="'+pts+'" fill="none" stroke="'+cl[i][0]+'" stroke-width="'+cl[i][1]+'"'+(cl[i][2]?' stroke-dasharray="4 3"':'')+' vector-effect="non-scaling-stroke"/>'});return o+'</svg>'}
+function vsCard(name,a,b,f,lowGood,relo,eliK){if(!a)return '';var d=b==null?null:a.v-b,good=d==null?null:((d<0)===lowGood),mx=Math.max(Math.abs(a.v),Math.abs(b||0))*1.15||1;
+  return '<div class="card"><div class="name">'+esc(name)+'</div>'+eli(eliK)+'<div class="vs">'+hb([{l:'Seattle area',v:Math.abs(a.v),max:mx,t:f(a.v),c:d==null?'acc':(good?'good':'bad')},{l:'United States',v:Math.abs(b||0),max:mx,t:b==null?'?':f(b),c:'mut'}])+'</div>'+(d!=null?'<div class="src">Seattle is '+(Math.abs(d)<0.05?'level with':(f(Math.abs(d)).replace(/^\+/,'').replace(/%$/,' pt')+(d>0?' above':' below')))+' the US · '+esc(fmtDate(a.asof))+'</div>':'')+sr(relo,true)+'</div>'}
 function renderGeo(){var G=S.geo;if(!G||!G.rows)return;var R={};G.rows.forEach(function(r){R[r.id]=r});var sea=R.sea,us=R.us;if(!sea||!us)return;
-  var h=head('Seattle vs the region vs the US','',(sea.post?'Seattle postings '+(sea.post.v-100).toFixed(0)+'% vs Feb 2020, US +'+(us.post.v-100).toFixed(0)+'%':'')+' · unemployment '+(sea.unrate?sea.unrate.v.toFixed(1):'?')+'% vs '+(sea.unrate&&sea.unrate.us!=null?sea.unrate.us.toFixed(1):'?')+'% US');
-  var order=['sea','wa','pdx','or','id'];
-  function items_(get){return order.map(function(k){var r=R[k],x=r&&get(r);return x?{name:r.name,v:x.v,us:x.us,sea:k==='sea'}:null}).filter(Boolean)}
-  var u=items_(function(r){return r.unrate}),p=items_(function(r){return r.post}),e=items_(function(r){return r.emp&&{v:r.emp.yoy,us:r.emp.us}});
-  h+='<div class="charts"><div class="card"><div class="name">Unemployment rate</div>'+sr({scope:'Local, regional, national',rel:G.rel&&G.rel.unrate[0],relWhy:G.rel&&G.rel.unrate[1]},true)+'<div class="src">The middle line is the US. Left of it is lower, which is better.</div>'+divBars(u,1.5,true,function(v){return v.toFixed(1)+'%'})+'</div>'
-   +'<div class="card"><div class="name">Job postings, Feb 2020 = 100</div>'+sr({scope:'Local, regional, national',rel:G.rel&&G.rel.post[0],relWhy:G.rel&&G.rel.post[1]},true)+'<div class="src">Right of the line means more postings than the US.</div>'+divBars(p,60,false,function(v){return v.toFixed(0)})+'</div>'
-   +'<div class="card"><div class="name">Jobs vs a year ago</div>'+sr({scope:'Local, regional, national',rel:G.rel&&G.rel.emp[0],relWhy:G.rel&&G.rel.emp[1]},true)+'<div class="src">Right of the line means faster growth than the US.</div>'+divBars(e,1.5,false,function(v){return (v>0?'+':'')+v.toFixed(1)+'%'})+'</div>'
-   +'<div class="card"><div class="name">Postings over the last year</div>'+lineChart(G,['pdx','wa','us','sea'],{sea:['var(--acc-text)',2.8],wa:['var(--fg)',1.5],pdx:['var(--mut)',1.5],us:['var(--fg)',1.5,1]})+legend([{l:'Seattle area',c:'var(--acc-text)',t:''},{l:'Washington',c:'var(--fg)',t:''},{l:'Portland area',c:'var(--mut)',t:''}])+'<div class="src">Dashed line is the US.</div></div></div>';
-  h+='<ul class="bl"><li>Seattle area means the Seattle-Tacoma-Bellevue metro</li><li>Region means Washington, the Portland area, Oregon and Idaho</li><li>Unemployment and jobs growth are BLS, not seasonally adjusted, and run a month behind for states and metros</li><li>Postings are Indeed, all job types, to '+esc(fmtDate(sea.post&&sea.post.asof))+'. Indeed does not split media and comms by metro</li><li>'+lk(G.link,'BLS source')+' · '+lk(G.link2,'Indeed Hiring Lab')+'</li></ul>';
+  var h=head('Seattle vs the US','',(sea.post?'Seattle postings '+sea.post.v.toFixed(0)+' vs US '+us.post.v.toFixed(0)+' (Feb 2020 = 100)':'')+' · unemployment '+(sea.unrate?sea.unrate.v.toFixed(1):'?')+'% vs '+(sea.unrate&&sea.unrate.us!=null?sea.unrate.us.toFixed(1):'?')+'% US');
+  var rl=function(k){return {scope:'Local vs national',rel:G.rel&&G.rel[k][0],relWhy:G.rel&&G.rel[k][1]}};
+  h+='<div class="charts">'+vsCard('Unemployment rate',sea.unrate,sea.unrate&&sea.unrate.us,function(v){return v.toFixed(1)+'%'},true,rl('unrate'),'sea_unrate')
+   +vsCard('Job postings, Feb 2020 = 100',sea.post,sea.post&&sea.post.us,function(v){return v.toFixed(0)},false,rl('post'),'sea_postings')
+   +vsCard('Jobs vs a year ago',sea.emp&&{v:sea.emp.yoy,asof:sea.emp.asof},sea.emp&&sea.emp.us,function(v){return (v>0?'+':'')+v.toFixed(1)+'%'},false,rl('emp'),'sea_jobs')
+   +'<div class="card"><div class="name">Postings over the last year</div>'+lineChart(G,['us','sea'],{sea:['var(--acc-text)',3],us:['var(--fg)',1.8,1]})+legend([{l:'Seattle area',c:'var(--acc-text)',t:''},{l:'United States (dashed)',c:'var(--fg)',t:''}])+'</div></div>';
+  h+='<ul class="bl"><li>Seattle area means the Seattle-Tacoma-Bellevue metro (King, Pierce, Snohomish)</li><li>Unemployment and jobs growth are BLS, not seasonally adjusted so both sides compare like for like, and run a month behind</li><li>Postings are Indeed, all job types, to '+esc(fmtDate(sea.post&&sea.post.asof))+'. Indeed does not split media and comms by metro</li><li>'+lk(G.link,'BLS source')+' · '+lk(G.link2,'Indeed Hiring Lab')+'</li></ul>';
   $('#e-geo').innerHTML=wrapSec('geo',h)}
 
-function renderTemp(){var P=(S.pulse||{}).metrics;if(!P)return;var T=tempOf(P),comms=P.indeed_comms,sw=P.indeed_sw;
-  function t(l,v,c,s){return '<div class="tile"><div class="lbl">'+esc(l)+'</div><div class="num">'+esc(v)+'</div><div class="s"><span class="dot '+c+'"></span> '+esc(s)+'</div></div>'}
-  var tiles='';
-  if(P.openings_per_unemployed)tiles+=t('Openings per unemployed',fmt(P.openings_per_unemployed),P.openings_per_unemployed.light,'1.0 = one each');
-  if(P.unrate)tiles+=t('Unemployment',fmt(P.unrate),P.unrate.light,fmtDate(P.unrate.asof));
-  if(comms)tiles+=t('Your lane: media and comms',fmt(comms),comms.light,'Feb 2020 = 100');
-  if(sw)tiles+=t('Software dev postings',fmt(sw),sw.light,'Feb 2020 = 100');
-  $('#e-temp').innerHTML='<div class="gauge">'+gauge(T.score,T.word)+'<div class="w">'+T.word+'</div><div class="s">'+T.g+' green · '+(T.n-T.g-T.r)+' flat · '+T.r+' red, 90 days</div></div><div class="tiles" style="align-content:stretch">'+tiles+'</div>'}
-
+function tempHtml(P){var T=tempOf(P);
+  function t(m,l,s_){return m?'<div class="tile"><div class="lbl">'+esc(l)+'</div><div class="num">'+esc(fmt(m))+'</div><div class="s"><span class="dot '+m.light+'"></span> '+esc(s_)+'</div></div>':''}
+  var tiles=t(P.sea_unrate,'Seattle unemployment','Seattle area')+t(P.sea_postings,'Seattle postings','Feb 2020 = 100')+t(P.remote_media,'Remote comms jobs','share of comms ads')+t(P.openings_per_unemployed,'US openings per jobless','1.0 = one each')+t(P.indeed_comms,'US comms postings','Feb 2020 = 100');
+  return '<div class="temp"><div class="gauge">'+gauge(T.score,T.word)+'<div class="w">US '+T.word+'</div><div class="s">'+T.g+' green · '+(T.n-T.g-T.r)+' flat · '+T.r+' red, 90 days</div>'+eli('gauge')+'</div><div class="tiles" style="align-content:stretch">'+tiles+'</div></div>'}
+function renderTemp(){var el=$('#e-temp');if(el)el.innerHTML=''}
 function renderPulse(){var P=(S.pulse||{}).metrics;if(!P)return;var T=tempOf(P);
-  var h=head('Economy pulse','All measured (BLS, Indeed). The dot is the 90-day move in the direction that is good for a job seeker. Hover a card for its source note.',T.word+' · '+(P.openings_per_unemployed?fmt(P.openings_per_unemployed)+' openings per unemployed · ':'')+(P.unrate?fmt(P.unrate)+' unemployment':''));
-  h+=grp('Openings and people',['jolts_open','openings_per_unemployed','unemployed','unrate','u6','initial_claims'],P)+grp('Hiring flow (JOLTS)',['hires','quits','layoffs','quit_rate'],P)+grp('Postings by category (Indeed)',['indeed_all','indeed_comms','indeed_mkt','indeed_mgmt','indeed_sw','indeed_data','indeed_arts'],P);
+  var h=head('Economy pulse','Ranked for you: Seattle area first, fully remote second, the whole US last. The dot is the move that matters for a job seeker. Hover a card for its source note.',(P.sea_unrate?'Seattle '+fmt(P.sea_unrate)+' unemployment · ':'')+(P.remote_media?fmt(P.remote_media)+' of comms ads remote · ':'')+'US '+T.word.toLowerCase());
+  h+=tempHtml(P);
+  var loc=grp('1 · Seattle area',['sea_unrate','sea_postings','sea_jobs','sea_info','sea_pbs','wa_claims'],P),rem=grp('2 · Fully remote (US-wide)',['remote_media','remote_mkt','remote_share','remote_search','remote_crowd'],P);
+  h+=(loc||'<div class="sub">1 · Seattle area</div><div class="src">Seattle numbers arrive with the next daily refresh.</div>')+(rem||'<div class="sub">2 · Fully remote</div><div class="src">Remote numbers arrive with the next daily refresh.</div>');
+  h+='<details class="in" data-sec="pulse_us"'+(OPEN.pulse_us?' open':'')+'><summary>3 · Whole US: openings, hiring flow and postings by category</summary>'+grp('Openings and people',['jolts_open','openings_per_unemployed','unemployed','unrate','u6','initial_claims'],P)+grp('Hiring flow (JOLTS)',['hires','quits','layoffs','quit_rate'],P)+grp('Postings by category (Indeed)',['indeed_all','indeed_comms','indeed_mkt','indeed_mgmt','indeed_sw','indeed_data','indeed_arts'],P)+'</details>';
   $('#e-pulse').innerHTML=wrapSec('pulse',h)}
 
 function renderFrac(){var F=S.frac;if(!F)return;var rt=F.retainer||{},wa=(F.states||[]).filter(function(a){return a[0]==='WA'})[0];
@@ -189,7 +291,7 @@ function renderFrac(){var F=S.frac;if(!F)return;var rt=F.retainer||{},wa=(F.stat
   h+='<div class="charts"><div class="card"><div class="name">Average fractional rate '+chip('ESTIMATE')+'</div><div class="val">$'+esc(F.avg)+'<small>/hr</small></div><div class="dls"><span class="dl n">Spring $'+esc(F.avgSpring)+' <i>'+esc(F.springLabel)+'</i></span></div>'+(SER.frac_rate_avg?spark('frac_rate_avg'):'')+''+sr(F,true)+'<ul class="bl"><li>'+esc(F.n)+' ranked roles, $'+esc(F.lo)+' to $'+esc(F.hi)+' an hour</li><li>Talent pool roughly doubled since spring and newer members price lower</li><li>'+lk(F.link,'Report')+' · '+lk(F.live,'live benchmarks')+' · '+esc(fmtDate(F.asof))+'</li></ul></div>'
    +'<div class="card"><div class="name">By role: typical range and average '+chip('ESTIMATE')+'</div>'+rangeBars(F.roles||[],80,260)+'<div class="legend"><span><i style="background:var(--acc)"></i>Communications</span><span><i style="background:var(--mut)"></i>Other roles</span><span>Bar = 25th to 75th percentile, tick = average</span></div></div>'
    +'<div class="card"><div class="name">By state, average asking rate '+chip('ESTIMATE')+'</div><div class="meta"><span class="chip sc">Regional, state by state</span>'+rel(2,'Asking rates on member profiles, thinner for each state, and what leaders ask is not what they are paid.')+'</div>'+hb((F.states||[]).map(function(a){return {l:a[0]+(a[0]==='WA'?' (you)':''),v:a[1],max:230,t:'$'+a[1],c:a[0]==='WA'?'acc':''}}))+'</div>'
-   +'<div class="card"><div class="name">Monthly retainer '+chip('ESTIMATE')+'</div><div class="val" style="font-size:26px">$'+num(rt.csuiteLo)+' to $'+num(rt.csuiteHi)+'</div><div class="rg">'+ring(48,'price on retainers')+ring(30,'bill hourly')+'</div><ul class="bl"><li>Typical C-suite retainer. All ranked roles run $'+num(rt.allLo)+' to $'+num(rt.allHi)+'</li><li>'+esc(rt.formula)+'</li></ul></div></div>';
+   +'<div class="card"><div class="name">Monthly retainer '+chip('ESTIMATE')+'</div><div class="val" style="font-size:26px">$'+num(rt.csuiteLo)+' to $'+num(rt.csuiteHi)+'</div><div class="rg">'+ring(48,'price on retainers')+ring(30,'bill hourly')+'</div>'+eli('t_retainer')+'<ul class="bl"><li>Typical C-suite retainer. All ranked roles run $'+num(rt.allLo)+' to $'+num(rt.allHi)+'</li><li>'+esc(rt.formula)+'</li></ul></div></div>';
   $('#e-frac').innerHTML=wrapSec('frac',h)}
 
 function renderMoney(){var P=(S.pulse||{}).metrics||{};var h=head('Who is making money','BLS numbers are measured. Vendor and survey numbers are labelled estimate or proxy.',(P.real_wage_yoy?'Real wages '+P.real_wage_yoy.value.toFixed(1)+'% · ':'')+'53% of fractional leaders earn less than before');
@@ -202,7 +304,7 @@ function renderLay(){var L=S.layoffs;if(!L)return;var rows=L.rows||[],cls={'CITE
   var nAI=rows.filter(function(r){return r.tag==='CITED AI'}).length;
   var h=head('Layoffs: AI or not','Labelled by what the company itself said. A reason I could not find says Unclear. I never infer one.',rows.length+' named · '+nAI+' cited AI · Challenger: 28% of November cuts blamed on AI');
   var parts=[{l:'Cited AI',v:cnt['CITED AI'],c:'var(--warn)'},{l:'Not cited',v:cnt['NOT CITED'],c:'var(--good)'},{l:'Unclear',v:cnt['UNCLEAR'],c:'var(--mut)'}].filter(function(p){return p.v>0});
-  h+='<div class="charts"><div class="card"><div class="name">Named layoffs by date and size '+chip('MEASURED')+'</div>'+bubbles(rows)+''+sr(L.overall,true)+'<div class="src">Bubble area = people. Row = what the company said.</div></div>'
+  h+='<div class="charts"><div class="card"><div class="name">Named layoffs by date and size '+chip('MEASURED')+'</div>'+bubbles(rows)+''+sr(L.overall,true)+'<div class="src">Bubble area = people. Row = what the company said.</div>'+eli('t_cited')+'</div>'
    +'<div class="card"><div class="name">People, by what the company said</div><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">'+donut(parts,num(rows.reduce(function(a,r){return a+r.n},0)),'people')+legend(parts.map(function(p){return {l:p.l,c:p.c,t:num(p.v)}}))+'</div></div>'
    +(L.agg||[]).map(function(a){var pm=/^(\d+)%$/.exec(a.value||'');return '<div class="card'+(a.tag==='NOGOOD'?' dash':'')+'"><div class="ihead">'+(pm?ring(parseInt(pm[1],10),''):'')+'<div><div class="name">'+esc(a.label)+'</div><div>'+chip(a.tag)+'</div></div></div>'+(a.value&&!pm?'<div class="val">'+esc(a.value)+'</div>':'')+(a.sub?'<div class="src" style="color:var(--fg)">'+esc(a.sub)+'</div>':'')+bl(a.note,3)+sr(a,true)+'<div class="src">'+lk(a.link,'source')+' · '+esc(fmtDate(a.asof))+((a.asof&&days(a.asof)>45)?' <span class="pill warn">stale</span>':'')+'</div></div>'}).join('')+'</div>';
   h+='<div class="sub">Named layoffs, newest first</div><div class="grid x">'+rows.map(function(r){return '<div class="card"><div class="row"><div class="name">'+esc(r.co)+' · '+num(r.n)+'</div><span class="chip '+(cls[r.tag]||'unc')+'">'+esc(r.tag==='CITED AI'?'Cited AI':r.tag==='NOT CITED'?'Not cited':'Unclear')+'</span></div><ul class="bl fg"><li>'+esc(r.where)+'</li><li><b>They said:</b> '+esc(r.reason)+'</li></ul>'+bl(r.note,2)+sr(r,true)+'<div class="src">'+lk(r.link,r.src)+' · '+esc(fmtDate(r.date))+'</div></div>'}).join('')+'</div><ul class="bl"><li>Rows come from news coverage of WARN notices and announcements, not the filings. Each links its source</li></ul>';
@@ -225,8 +327,9 @@ function renderApp(){var h=head('App-dev wave','No census exists of people who s
 
 function renderFoot(){var m=S.manual||{};var li=function(a){return (a||[]).map(function(g){return '<li>'+esc(g)+'</li>'}).join('')};
   var hist=HIST.slice(0,14).map(function(x){return '<span>'+esc(fmtDate(x.date))+' '+esc(x.call||'')+'</span>'}).join('');
-  $('#e-foot').innerHTML='<div><h3>How to read scope and reliability</h3><ul class="bl fg"><li><b>Scope</b> says where a number applies: Local (Seattle area or Washington), Regional, National, Global, or Personal (your own board)</li><li><b>Reliability 5</b> is an official statistic or filing read at the source</li><li><b>4</b> is an established tracker or a company statement several outlets agree on</li><li><b>3</b> is one vendor or survey with its method shown</li><li><b>2</b> is company-reported, commissioned, or read second-hand from a snippet</li><li><b>1</b> is an anecdote or a stand-in. Treat it as a hint</li></ul></div><div><h3>Gaps</h3><ul class="bl fg">'+li(m.gaps)+'</ul></div><div><h3>Could not reach</h3><ul class="bl fg">'+li(m.reach)+'</ul></div><div><h3>Daily log</h3><div class="hist">'+(hist||'<span>First day</span>')+'</div><ul class="bl" style="margin-top:8px"><li>Each run adds one dated row and never rewrites old ones</li><li>'+lk('https://claude.ai/artifact/T6uBJUY7w5qNrbUbgMM8iu','Glossary')+' for terms like JOLTS and fractional</li></ul></div>'}
+  $('#e-foot').innerHTML='<div><h3>How to read scope and reliability</h3>'+eli('t_rel')+'<ul class="bl fg"><li><b>Scope</b> says where a number applies: Local (Seattle area or Washington), Regional, National, Global, or Personal (your own board)</li><li><b>Reliability 5</b> is an official statistic or filing read at the source</li><li><b>4</b> is an established tracker or a company statement several outlets agree on</li><li><b>3</b> is one vendor or survey with its method shown</li><li><b>2</b> is company-reported, commissioned, or read second-hand from a snippet</li><li><b>1</b> is an anecdote or a stand-in. Treat it as a hint</li></ul></div><div><h3>Gaps</h3><ul class="bl fg">'+li(m.gaps)+'</ul></div><div><h3>Could not reach</h3><ul class="bl fg">'+li(m.reach)+'</ul></div><div><h3>Daily log</h3><div class="hist">'+(hist||'<span>First day</span>')+'</div><ul class="bl" style="margin-top:8px"><li>Each run adds one dated row and never rewrites old ones</li><li>'+lk('https://claude.ai/artifact/T6uBJUY7w5qNrbUbgMM8iu','Glossary')+' for terms like JOLTS and fractional</li></ul></div>'}
 
 function all(){renderStatus();renderCall();renderFunnel();renderSweet();renderGeo();renderTemp();renderPulse();renderFrac();renderMoney();renderLay();renderMix();renderApp();renderFoot()}
-return {update:function(snap,series,hist){S=snap||{};SER=series||{};HIST=hist||[];all()},msg:function(h){$('#e-call').innerHTML=h}};
+function setBoard(docs){if(!docs){BOARD=null;return}var b={byId:{},byKey:{},byUrl:{}};docs.forEach(function(d){var p=String(d.path||'');if(p.indexOf('roles/')!==0||!d.data)return;var r=d.data,st=r.status||'';b.byId[p.slice(6)]=st;b.byKey[(String(r.company||'')+'|'+String(r.role||'')).toLowerCase()]=st;if(r.applyUrl)b.byUrl[r.applyUrl]=st});BOARD=b}
+return {update:function(snap,series,hist){S=snap||{};SER=series||{};HIST=hist||[];all()},board:function(docs){setBoard(docs);if(S.funnel)renderFunnel()},msg:function(h){$('#e-call').innerHTML=h}};
 }};

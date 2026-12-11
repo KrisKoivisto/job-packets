@@ -8,7 +8,7 @@ if (!out) throw new Error("Pass the output path");
 const at = p => readFileSync(new URL("../economy/" + p, import.meta.url), "utf8");
 const html = `<title>Job Economy Check</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="A daily job market dashboard for one job seeker. Charts and big numbers for US job openings, unemployment, hiring, layoffs and postings by category, a Seattle versus region versus US comparison, fractional rates, who is making money, how many people started building apps with AI, and a ZIG or ZAG call with a sweet-spot lane score. Every number says whether it is local or national and how reliable it is.">
+<meta name="claude:search" content="A daily job market dashboard for one job seeker. Charts and big numbers for US job openings, unemployment, hiring, layoffs and postings by category, Seattle-first and remote-first numbers, a Seattle versus US comparison, plain-English ELI5 lines, fractional rates, who is making money, how many people started building apps with AI, and a ZIG or ZAG call with a sweet-spot lane score. Every number says whether it is local or national and how reliable it is.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&display=swap">
 <style>
