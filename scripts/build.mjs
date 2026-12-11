@@ -153,7 +153,36 @@ if (!window.JP_KEY) {
 }
 </script>
 `;
-body = body.includes("</body>") ? body.replace("</body>", unlock + "</body>") : body + unlock;
+// Text size (Dec 10, 2026: "why can't i increase the zoom on this on desktop"). A browser has its own zoom; the Mac and iPad app does not,
+// so the page brings one: Cmd or Ctrl plus / minus / 0, and in the app a small A- A+ control. Remembered on the device.
+// In the app on a wide window it starts a notch bigger.
+const zoomer = `<script>
+(function(){
+  var KEY='jp_zoom', z=NaN, root=document.documentElement;
+  try { z=parseFloat(localStorage.getItem(KEY)); } catch(e){}
+  if(!(z>0)) z = (window.JP_BUNDLED && innerWidth>=1000) ? 1.25 : 1;
+  function paint(){ if(z===1) root.style.removeProperty('zoom'); else root.style.zoom=String(z); var l=document.getElementById('zoomval'); if(l) l.textContent=Math.round(z*100)+'%'; }
+  function set(n){ z=Math.max(.7,Math.min(2,Math.round(n*100)/100)); try{localStorage.setItem(KEY,String(z))}catch(e){} paint(); }
+  addEventListener('keydown',function(e){
+    if(!(e.metaKey||e.ctrlKey)||e.altKey) return;
+    if(e.key==='='||e.key==='+'){ e.preventDefault(); set(z+.1); }
+    else if(e.key==='-'||e.key==='_'){ e.preventDefault(); set(z-.1); }
+    else if(e.key==='0'){ e.preventDefault(); set(1); }
+  });
+  if(window.JP_BUNDLED){
+    var st=document.createElement('style');
+    st.textContent='.zoomer{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:2px;background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,#ccc);border-radius:999px;padding:2px;box-shadow:0 2px 10px rgba(0,0,0,.25);font:600 13px/1 system-ui,sans-serif}.zoomer button{border:0;background:none;color:inherit;width:44px;height:36px;border-radius:999px;font:700 15px/1 system-ui,sans-serif}.zoomer button:active{background:var(--tint,#eee)}.zoomer span{min-width:40px;text-align:center;opacity:.7}';
+    document.head.appendChild(st);
+    var box=document.createElement('div'); box.className='zoomer'; box.setAttribute('role','group'); box.setAttribute('aria-label','Text size');
+    box.innerHTML='<button type="button" aria-label="Smaller text">A\u2212</button><span id="zoomval"></span><button type="button" aria-label="Bigger text">A+</button>';
+    box.children[0].onclick=function(){set(z-.1)}; box.children[2].onclick=function(){set(z+.1)};
+    document.body.appendChild(box);
+  }
+  paint();
+})();
+<\/script>
+`;
+body = body.includes("</body>") ? body.replace("</body>", unlock + zoomer + "</body>") : body + unlock + zoomer;
 const html = head + body;
 
 /* ---- the config the app loads (also keeps the fields older builds read) ---- */
