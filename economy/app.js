@@ -1,0 +1,30 @@
+// The Economy view inside the Jobs app: a Jobs | Economy switch at the top, and the dashboard behind it.
+// The data comes from this server (GET /api/economy, behind the same key), pushed there by the daily "Job economy" run.
+(function () {
+  var root = document.getElementById("econ"), wrap = document.querySelector(".wrap"), vt = document.getElementById("vt");
+  if (!root || !wrap || !vt || !window.Econ) return;
+  var econ = window.Econ.mount(root), loaded = false, timer = null, on = false;
+  var hidden = [];
+  function base() { return window.JP_BASE || ""; }
+  function load() {
+    fetch(base() + "/api/economy", { headers: { "x-jp-key": window.JP_KEY || "" }, credentials: "same-origin" })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (d) { loaded = true; econ.update(d.snap, d.series, d.history); })
+      .catch(function () { if (!loaded) econ.msg('<div class="empty">The economy numbers are not in the app yet. They arrive with the next daily refresh.</div>'); });
+  }
+  function show(next) {
+    on = next;
+    var kids = Array.prototype.slice.call(wrap.children);
+    kids.forEach(function (k) { if (k === vt || k.id === "econ-wrap") return; if (on) { k.setAttribute("data-econ-hid", k.style.display || "-"); k.style.display = "none"; } else if (k.hasAttribute("data-econ-hid")) { var v = k.getAttribute("data-econ-hid"); k.style.display = v === "-" ? "" : v; k.removeAttribute("data-econ-hid"); } });
+    document.getElementById("econ-wrap").style.display = on ? "" : "none";
+    Array.prototype.forEach.call(vt.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String((b.dataset.vt === "econ") === on)); });
+    try { localStorage.setItem("jp_view", on ? "econ" : "board"); } catch (e) {}
+    clearInterval(timer);
+    if (on) { load(); timer = setInterval(load, 600000); window.scrollTo(0, 0); }
+  }
+  vt.addEventListener("click", function (e) { var b = e.target.closest("button[data-vt]"); if (b) show(b.dataset.vt === "econ"); });
+  var start = false;
+  try { start = localStorage.getItem("jp_view") === "econ"; } catch (e) {}
+  if (location.hash === "#economy") start = true;
+  if (start) show(true);
+})();

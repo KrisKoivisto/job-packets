@@ -24,6 +24,7 @@ Still on an old name, on purpose, each with its fix:
 | `public/index.html` | The app. Not committed: `scripts/build.mjs` makes it from the Jobs page on every refresh, and the refresh deploys it. Don't edit by hand. |
 | `public/app.webmanifest`, `public/icons/`, `public/sw.js` | What makes it a Home Screen app: name, icon, full screen, opens offline. |
 | `src/runtime.js` | Lets the page talk to this server instead of Claude. |
+| `economy/` | The Economy view (see below). |
 | `netlify/functions/data.mjs` | The roles. `GET/POST /api/data` |
 | `netlify/functions/asset.mjs` | Packet files and the logo sheet. `GET /_blob/:id`, `POST /api/asset` |
 | `netlify/functions/sync.mjs` | Brings in new roles from the Claude page and hands back anything marked in the app. `POST /api/sync` |
@@ -47,6 +48,23 @@ The Claude page marks its private data (company lists, logo ids, contacts, note 
 leaves empty stand-ins in `public/index.html`, which is served without the key. The app loads the real values from
 its own database (`config/app`, behind the key). The build refuses to finish if any private text would reach the
 public file. It stamps the page with `<meta name="jp-build">`, a hash of the page and this folder.
+
+## Economy view (the Jobs | Economy switch)
+
+A switch at the top of the app flips between the board and the Job Economy Check dashboard (charts for the job market, Seattle vs the region vs the US,
+fractional rates, who is making money, layoffs AI or not, the app-dev wave, Kris's funnel and sweet spot). Every number says whether it is local or national
+and carries a 1 to 5 reliability score with the reason.
+
+| Path | What it is |
+|---|---|
+| `economy/economy.js`, `economy.css`, `markup.html` | The dashboard. One source for both homes. All ids are `e-...` and all CSS sits under `#econ`, so it can't touch the board. |
+| `economy/app.js`, `economy/app.css` | The switch and the fetch of `/api/economy`. Injected by `scripts/build.mjs`. |
+| `netlify/functions/economy.mjs` | `GET /api/economy` (app key) and `POST /api/economy` (refresh key). Data sits in the `economy` blob. |
+| `scripts/economy-artifact.mjs` | Makes the [Job Economy Check page in Claude](https://claude.ai/artifact/NeK1Y4eXxG1J9XnhWtRPnP) from the same files. |
+
+The numbers come from the daily "Job economy" task, which refreshes the page's database and then runs `refresh.py --push` (stored in that database as
+`config/refresh_script`) to send a copy to `/api/economy`. The iPhone app gets the switch on its next TestFlight build (`bundle-ios.mjs` checks for it);
+the Home Screen web app gets it as soon as the site deploys. The Economy files ship in `.bundle`, so the 3-hour refresh keeps them.
 
 ## Keeping it fresh (the 3-hour refresh)
 
