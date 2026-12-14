@@ -26,7 +26,7 @@ const need = [
   ['name="jp-build"', "the build stamp"],
   ["window.JP_BASE", "the app's server address (JP_BASE)"],
   ["Object.assign({}, f, { url: safeUrl(f.url) })", "full packet links"],
-  ["localStorage.setItem('jp_key', k)", "the unlock box for the app"],
+  ["window.jpUnlock", "the unlock box for the app"],
   ["blobUrl(SPRITE)", "the company logos (blobUrl)"],
   ["jp_zoom", "the text size control"],
   ['id="econ-wrap"', "the Economy view (Jobs | Economy switch)"],
