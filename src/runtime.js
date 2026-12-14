@@ -6,9 +6,33 @@
   // The iPhone app carries these screens inside it (scripts/bundle-ios.mjs sets JP_BASE to the server). On the web it is "".
   const BASE = window.JP_BASE || "";
   const KEY_LS = "jp_key", CACHE_LS = "jp_cache_v1";
-  let key = new URLSearchParams(location.search).get("k") || "";
-  try { if (key) localStorage.setItem(KEY_LS, key); else key = localStorage.getItem(KEY_LS) || ""; } catch { /* private mode: the key stays in the link */ }
+  const urlKey = new URLSearchParams(location.search).get("k") || "";
+  let stored = ""; try { stored = localStorage.getItem(KEY_LS) || ""; } catch { /* private mode: the key stays in the link */ }
+  let key = urlKey || stored;
+  // A saved link can carry an old key while the device still holds a good one (or the other way round): keep the other as a second try.
+  let alt = urlKey && stored && stored !== urlKey ? stored : "";
+  const keep = k => { try { localStorage.setItem(KEY_LS, k); } catch { /* private mode */ } };
+  if (key && !alt) keep(key);
   window.JP_KEY = key;
+  // A box to paste the install link, so a dead key is never a dead end (Dec 14, 2026: the Mac app sat on "Couldn't load your roles").
+  window.jpUnlock = msg => {
+    const st = document.querySelector("#status");
+    if (msg && st) st.textContent = msg;
+    if (document.getElementById("unlock") || !st) return;
+    const box = document.createElement("form");
+    box.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:14px";
+    box.innerHTML = '<input id="unlock" class="search" style="flex:1 1 220px" placeholder="Paste your install link" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Install link"><button class="ghostbtn">Unlock</button>';
+    box.addEventListener("submit", e => {
+      e.preventDefault();
+      const v = box.querySelector("input").value.trim();
+      let k = v; try { k = new URL(v).searchParams.get("k") || v; } catch { /* not a link: take it as the key */ }
+      if (!k) return;
+      // Inside the iPhone app there is no address to put the key in: keep it on the device and reload.
+      if (window.JP_BASE) { keep(k); location.reload(); }
+      else location.replace("/?k=" + encodeURIComponent(k));
+    });
+    st.after(box);
+  };
   // The key stays in the address (?k=) on purpose: the manifest has no start_url, so Add to Home Screen saves
   // this exact link and the installed app opens already unlocked.
   if (!key) return; // no key: the page shows "open from your install link"
@@ -47,6 +71,7 @@
 
   let failed = false;
   async function pull() {
+    if (!key) return;
     try {
       const d = await api("/api/data" + (rev ? "?rev=" + rev : ""));
       failed = false;
@@ -55,8 +80,19 @@
       docs.clear();
       for (const x of d.docs || []) docs.set(x.path, x.data);
       rev = d.rev; fromCache = false; saveCache(); fire();
+      if (key !== stored) { keep(key); stored = key; }
     } catch (e) {
-      if (e.code === "forbidden" && !failed) { failed = true; subs.forEach(s => s.err && s.err(e)); }
+      window.JP_LAST_ERR = e.code || "unknown";
+      if (e.code === "forbidden") {
+        // The other key (saved on the device, or in the link) may be the good one: try it once before giving up.
+        if (alt) { key = alt; alt = ""; window.JP_KEY = key; return pull(); }
+        // Dead key: forget it and the old copy of the roles, and ask for the install link.
+        try { localStorage.removeItem(KEY_LS); localStorage.removeItem(CACHE_LS); } catch { /* private mode */ }
+        try { document.cookie = "jp_k=; Path=/; Max-Age=0; SameSite=Strict; Secure"; } catch { /* cookies off */ }
+        key = ""; window.JP_KEY = ""; docs.clear(); rev = 0; fire();
+        if (!failed) { failed = true; subs.forEach(s => s.err && s.err(e)); }
+        window.jpUnlock("That key didn't work. Paste your install link.");
+      }
     }
   }
   function start() {

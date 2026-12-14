@@ -145,21 +145,7 @@ if (sAt < 0) throw new Error("Build: no <script>");
 body = body.slice(0, sAt) + "<script>\n" + runtime + "</script>\n<script>\n" + econ("economy.js") + "</script>\n<script>\n" + econ("app.js") + "</script>\n" + body.slice(sAt);
 // Locked out (no key on this device)? Offer a box to paste the install link, so it's never a dead end.
 const unlock = `<script>
-if (!window.JP_KEY) {
-  const box = document.createElement('form');
-  box.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:14px';
-  box.innerHTML = '<input id="unlock" class="search" style="flex:1 1 220px" placeholder="Paste your install link" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Install link"><button class="ghostbtn">Unlock</button>';
-  box.addEventListener('submit', e => {
-    e.preventDefault();
-    const v = box.querySelector('input').value.trim();
-    let k = v; try { k = new URL(v).searchParams.get('k') || v; } catch {}
-    if (!k) return;
-    // Inside the iPhone app there is no address to put the key in: keep it on the phone and reload.
-    if (window.JP_BASE) { try { localStorage.setItem('jp_key', k); } catch {} location.reload(); }
-    else location.replace('/?k=' + encodeURIComponent(k));
-  });
-  document.querySelector('#status').after(box);
-}
+if (!window.JP_KEY && window.jpUnlock) window.jpUnlock();
 </script>
 `;
 // Text size (Dec 10, 2026: "why can't i increase the zoom on this on desktop"). A browser has its own zoom; the Mac and iPad app does not,
