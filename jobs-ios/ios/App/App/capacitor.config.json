@@ -2,11 +2,9 @@
 	"appId": "com.kriskoivisto.jobs",
 	"appName": "Jobs",
 	"webDir": "www",
-	"backgroundColor": "#eceeea",
 	"ios": {
 		"contentInset": "never",
-		"backgroundColor": "#eceeea",
-		"scrollEnabled": true,
+			"scrollEnabled": true,
 		"appendUserAgent": "JobsApp/1"
 	},
 	"appendUserAgent": "JobsApp/1"
