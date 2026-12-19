@@ -9,7 +9,7 @@
   function load() {
     fetch(base() + "/api/economy", { headers: { "x-jp-key": window.JP_KEY || "" }, credentials: "same-origin" })
       .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
-      .then(function (d) { loaded = true; econ.update(d.snap, d.series, d.history); })
+      .then(function (d) { loaded = true; setCall(d); econ.update(d.snap, d.series, d.history); })
       .catch(function () { if (!loaded) econ.msg('<div class="empty">The economy numbers are not in the app yet. They arrive with the next daily refresh.</div>'); });
     // "Best open roles" must match the board right now: anything marked Applied in the app drops out at once.
     fetch(base() + "/api/data", { headers: { "x-jp-key": window.JP_KEY || "" }, credentials: "same-origin" })
@@ -17,6 +17,26 @@
       .then(function (d) { if (d && d.docs && econ.board) econ.board(d.docs); })
       .catch(function () {});
   }
+  // Today's call (ZIG or ZAG) for the Jobs board filter. Cached so the button is there at launch, then refreshed.
+  function setCall(d) {
+    try {
+      var sn = d && d.snap, c = sn && sn.call, ls = sn && sn.lanes && sn.lanes.lanes;
+      if (!c || !c.call || !ls || !ls.length) return;
+      var cur = window.JP_CALL, nx = { call: c.call, id: ls[0].id, lane: ls[0].name, asof: c.asof || "" };
+      if (cur && cur.call === nx.call && cur.id === nx.id) return;
+      window.JP_CALL = nx;
+      try { localStorage.setItem("jp_call", JSON.stringify(nx)); } catch (e) {}
+      window.dispatchEvent(new Event("jp-call"));
+    } catch (e) {}
+  }
+  try { var cc = JSON.parse(localStorage.getItem("jp_call") || "null"); if (cc && cc.id) window.JP_CALL = cc; } catch (e) {}
+  function loadCall() {
+    fetch(base() + "/api/economy", { headers: { "x-jp-key": window.JP_KEY || "" }, credentials: "same-origin" })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(setCall)
+      .catch(function () {});
+  }
+  setTimeout(loadCall, 800);
   function show(next) {
     on = next;
     var kids = Array.prototype.slice.call(wrap.children);
