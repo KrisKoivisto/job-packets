@@ -110,7 +110,11 @@ const head = `<!DOCTYPE html>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Jobs">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#111312">
+<meta name="theme-color" content="#F4F4F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<style>html{background:#F4F4F0}@media(prefers-color-scheme:dark){html{background:#0B0B0C}}html[data-theme=light]{background:#F4F4F0}html[data-theme=dark]{background:#0B0B0C}</style>
+<script>try{var t=localStorage.getItem("jp.theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}<\/script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <script>
