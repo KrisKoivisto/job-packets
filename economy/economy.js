@@ -170,10 +170,16 @@ function tempOf(P){var key=['jolts_open','openings_per_unemployed','unrate','hir
   key.forEach(function(k){if(P[k]){if(P[k].light==='green')g++;if(P[k].light==='red')r++}});
   var sc=(g-r)/key.length;return {g:g,r:r,n:key.length,score:sc,word:(g-r)>=3?'Warming':((g-r)<=-3?'Cooling':'Flat')}}
 
+var STALE_OPEN=false;
 function renderStatus(){var meta=S.meta||{},p=(S.pulse||{}).metrics||{},ns=0,nm=[];
   Object.keys(p).forEach(function(k){if(stale(p[k])){ns++;nm.push(p[k].label+' (to '+fmtDate(p[k].asof)+')')}});
-  ((S.manual||{}).items||[]).forEach(function(i){if(i.stale&&i.asof&&days(i.asof)>i.stale){ns++;nm.push(i.label)}});
-  $('#e-status').innerHTML='<span class="pill">Updated '+esc(fmtDate(meta.lastRun||(S.pulse||{}).asof)||'never')+'</span>'+(ns?'<span class="pill warn" title="'+esc(nm.join('; '))+'">'+ns+' stale source'+(ns>1?'s':'')+'</span>':'<span class="pill">All sources fresh</span>')}
+  ((S.manual||{}).items||[]).forEach(function(i){if(i.stale&&i.asof&&days(i.asof)>i.stale){ns++;nm.push(i.label+' (to '+fmtDate(i.asof)+')')}});
+  var last=meta.lastRun||(S.pulse||{}).asof,late=last&&days(last)>1;
+  $('#e-status').innerHTML='<span class="pill">Updated '+esc(fmtDate(last)||'never')+'</span>'+(ns?'<button type="button" class="pill warn" id="e-stale-b" aria-expanded="'+!!STALE_OPEN+'">'+ns+' old number'+(ns>1?'s':'')+': why?</button>':'<span class="pill">All sources fresh</span>');
+  var box=$('#e-stale');if(!box)return;
+  box.innerHTML=(late?'<p class="st-late"><b>The automatic refresh has not landed since '+esc(fmtDate(last))+'.</b> It runs every day around 6am Pacific. Nothing to press.</p>':'')
+   +(ns&&STALE_OPEN?'<div class="card"><div class="name">Why these are marked old</div><p class="st-p">These are the newest figures the publisher has put out, as of the last refresh. They are older than we like for that kind of number, so they are flagged. They update on their own when a new one comes out.</p><ul class="bl fg">'+nm.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>':'');
+  var sb=$('#e-stale-b');if(sb)sb.onclick=function(){STALE_OPEN=!STALE_OPEN;renderStatus()}}
 
 function renderCall(){var c=S.call;if(!c)return;
   var why=(c.why||[]).map(function(x){return '<li>'+esc(x)+'</li>'}).join(''),wk=(c.thisWeek||[]).map(function(x){return '<li>'+esc(x)+'</li>'}).join(''),hd=(c.hedges||[]).map(esc).join(' · ');
@@ -238,6 +244,8 @@ function radar(L){var cx=120,cy=96,R=68,ax={fit:-90,demand:0,open:90,speed:180},
   var cols=['var(--acc)','var(--info)','var(--warn)','var(--mut)'];
   L.lanes.slice().reverse().forEach(function(l){var i=L.lanes.indexOf(l),win=i===0;o+='<polygon points="'+FAC.map(function(k){var p=pt(k,l[k].r);return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')+'" fill="'+cols[i]+'" fill-opacity="'+(win?.28:.06)+'" stroke="'+cols[i]+'" stroke-width="'+(win?2.6:1.5)+'"/>'});
   o+='</svg><div class="legend">'+L.lanes.map(function(l,i){return '<span><i style="background:'+cols[i]+'"></i>'+esc(lname(l))+'</span>'}).join('')+'</div>';return o}
+var FDEF={fit:'How well your record matches',demand:'How many are hiring for it',open:'How little competition there is',speed:'How fast it turns into money'};
+function scorecard(L){return '<div class="sk">'+L.lanes.map(function(l,i){return '<div class="skl'+(i===0?' win':'')+'"><div class="skh"><b>'+(i===0?'★ ':'')+esc(lname(l))+'</b><span>'+l.score+'<i>/100</i></span></div><div class="skr">'+FAC.map(function(k){return '<div><em>'+FNM[k]+'</em>'+pips(l[k].r)+'<small>'+['Weak','OK','Strong'][l[k].r-1]+'</small></div>'}).join('')+'</div></div>'}).join('')+'</div><ul class="bl">'+FAC.map(function(k){return '<li><b>'+FNM[k]+':</b> '+FDEF[k]+'</li>'}).join('')+'</ul>'}
 function contrib(L){return '<div class="cbs">'+L.lanes.map(function(l,i){return '<div class="cbr"><span class="cn'+(i===0?' win':'')+'">'+(i===0?'★ ':'')+esc(lname(l))+'</span><div class="cb">'+FAC.map(function(k){var v=(L.weights[k]||0)*l[k].r/3*100;return '<i style="width:'+v.toFixed(1)+'%;background:'+FCOL[k]+'" title="'+FNM[k]+' '+v.toFixed(0)+' points"></i>'}).join('')+'</div><b>'+l.score+'</b></div>'}).join('')+'</div><div class="legend">'+FAC.map(function(k){return '<span><i style="background:'+FCOL[k]+'"></i>'+FNM[k]+' '+Math.round((L.weights[k]||0)*100)+'%</span>'}).join('')+'</div>'}
 function scenarios(L){var SC=[['Your weights',L.weights],['Equal weights',{fit:.25,demand:.25,open:.25,speed:.25}],['Long game, speed matters less',{fit:.3,demand:.3,open:.3,speed:.1}],['Money now, speed counts most',{fit:.15,demand:.15,open:.15,speed:.55}]],wins={};
   var rows=SC.map(function(sc){var sco=L.lanes.map(function(l){return scoreWith(l,sc[1])}),mx=Math.max.apply(null,sco),wi=sco.indexOf(mx);wins[wi]=(wins[wi]||0)+1;return '<div class="scr"><span>'+esc(sc[0])+'</span>'+sco.map(function(v,i){return '<div class="sc2'+(i===wi?' w':'')+'"><b>'+(i===wi?'★ ':'')+v+'</b><i style="width:'+v+'%"></i></div>'}).join('')+'</div>'}).join('');
@@ -252,7 +260,7 @@ function rateReality(F,FR){var rs=(F&&F.contract_rates)||[];if(!rs.length)return
 function renderSweet(){var L=S.lanes;if(!L)return;var top=L.lanes[0],sw=S.sweet||{};
   var h=head('Your sweet spot','Four lanes, rated 1 to 3 on fit, demand, open field and speed to money. The charts show how the ranking is built and whether it survives different weights.','Best lane: '+lname(top)+' · '+top.score+'');
   var sc_=scenarios(L);HD.b+=window.__econHold?' · holds under every weighting I tried':' · slips under some weightings';
-  h+='<div class="charts"><div class="card"><div class="name">Lane shapes</div>'+eli('t_lanes')+radar(L)+'<div class="src">Further out is stronger. The lime shape is the best lane.</div></div>'
+  h+='<div class="charts"><div class="card"><div class="name">Lane report card</div>'+scorecard(L)+'<div class="src">Three bars is strong, one is weak. The lime card is the lane to lead with.</div></div>'
    +'<div class="card"><div class="name">What builds each score</div>'+contrib(L)+'<div class="src">Each bar is the weighted points from the four factors.</div></div>'
    +'<div class="card"><div class="name">Does the ranking hold?</div>'+sc_+'</div>'
    +'<div class="card"><div class="name">How well each rating is backed</div>'+evidence(L)+'<div class="src">Measured and estimate ratings are firmer than judgment.</div></div>'
