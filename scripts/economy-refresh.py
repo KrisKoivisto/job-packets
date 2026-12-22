@@ -56,12 +56,15 @@ UA = {"User-Agent": "Mozilla/5.0"}
 
 def get(url, tries=3, tmo=90):
     import subprocess
+    import time
     for i in range(tries):
         try:
-            r = subprocess.run(["curl", "-sL", "-m", str(tmo), "--fail", url], capture_output=True, timeout=tmo + 10)
+            # FRED sometimes answers this container with 403 or a broken HTTP/2 stream (Dec 19-21): use HTTP/1.1 and wait between tries.
+            r = subprocess.run(["curl", "-sL", "--http1.1", "-m", str(tmo), "--fail", url], capture_output=True, timeout=tmo + 10)
             if r.returncode == 0 and r.stdout: return r.stdout.decode("utf-8", "replace")
         except Exception:
             pass
+        if i < tries - 1: time.sleep(5 * (i + 1))
     return None
 
 series_out_raw = {}
@@ -201,7 +204,7 @@ for mid, label, kind, name, good, tol, link, note in INDEED:
     add(mid, label, "idx", indeed_series(kind, name), good, tol, link, note, True)
 
 # derived: openings per unemployed (same month where possible)
-jo = {d: v for d, v in series_out_raw["JTSJOL"]}; un = {d: v for d, v in series_out_raw["UNEMPLOY"]}
+jo = dict(series_out_raw.get("JTSJOL") or []); un = dict(series_out_raw.get("UNEMPLOY") or [])
 ratio = [(d, round(jo[d] / un[d], 3)) for d in sorted(jo) if d in un]
 if ratio:
     add("openings_per_unemployed", "Openings per unemployed person", "ratio", ratio, "up", 3,
@@ -481,4 +484,10 @@ for k, v in series_out.items(): w("series_" + k, v)
 hist = {k: m["value"] for k, m in metrics.items() if k in ("jolts_open", "unrate", "openings_per_unemployed", "indeed_all", "indeed_comms", "indeed_mkt", "indeed_sw", "selfemp", "hires", "quits", "layoffs")}
 w("history_" + TODAY, dict(date=TODAY, numbers=hist, lights={k: m["light"] for k, m in metrics.items()}))
 w("status", dict(date=TODAY, fetch=status))
+# A set() replaces a whole doc, so a half-loaded pulse would erase good numbers. Any source missing: keep yesterday's.
+_bad = [k for k, v in status.items() if v.startswith("FAILED")]
+if _bad:
+    for _f in ("snap_pulse", "snap_lanes", "snap_geo", "history_" + TODAY):
+        try: os.remove(os.path.join(OUT, _f + ".json"))
+        except OSError: pass
 print(json.dumps(dict(ok=len(metrics), failed=[k for k, v in status.items() if v.startswith("FAILED")], funnel=bool(funnel))))
