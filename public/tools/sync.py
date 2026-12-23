@@ -38,7 +38,10 @@ def main(a):
         for name in sorted(os.listdir(a[1])):
             if name.endswith(".json"):
                 with open(os.path.join(a[1], name), encoding="utf-8") as f:
-                    roles.append({"id": name[:-5], "data": json.load(f)})
+                    d = json.load(f)
+                    if isinstance(d, dict) and isinstance(d.get("data"), dict) and "version" in d and "id" in d:
+                        d = d["data"]  # the newer database export wraps the fields
+                    roles.append({"id": name[:-5], "data": d})
         body = {"roles": roles}
         if len(a) >= 3:
             with open(a[2], encoding="utf-8") as f:
