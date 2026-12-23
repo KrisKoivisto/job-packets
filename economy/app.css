@@ -1,0 +1,9 @@
+/* The Jobs | Economy switch */
+.vt{display:inline-flex;gap:2px;padding:0.1875rem;border:1px solid var(--line,#3a3d3b);border-radius:62.4375rem;margin:0 0 0.75rem;background:transparent}
+.vt button{border:0;background:transparent;color:var(--soft,#9aa09c);font:600 0.875rem/1 inherit;padding:0.5625rem 1.125rem;border-radius:62.4375rem;min-height:2.25rem;cursor:pointer}
+.vt button[aria-pressed=true]{background:var(--ink,#f2f2ee);color:var(--bg,#111312)}
+.vt button:focus-visible{outline:2px solid var(--ink,#f2f2ee);outline-offset:2px}
+#econ-wrap{margin:0 -0.25rem}
+
+/* Economy view: use the whole width of a big monitor (the board keeps its own width) */
+body.econ-on .wrap{max-width:min(150rem,96vw)}

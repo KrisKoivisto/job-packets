@@ -1,0 +1,11 @@
+{
+	"appId": "com.kriskoivisto.jobs",
+	"appName": "Jobs",
+	"webDir": "www",
+	"ios": {
+		"contentInset": "never",
+			"scrollEnabled": true,
+		"appendUserAgent": "JobsApp/1"
+	},
+	"appendUserAgent": "JobsApp/1"
+}
