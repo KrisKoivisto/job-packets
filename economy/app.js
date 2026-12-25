@@ -54,3 +54,31 @@
   if (location.hash === "#economy") start = true;
   if (start) show(true);
 })();
+
+// "Push queue now": shows when roles are waiting on "Apply for me", and starts the apply run without waiting for its next slot.
+(function () {
+  var before = document.getElementById("donow");
+  if (!before) return;
+  var bar = document.createElement("div"); bar.id = "pushbar"; bar.hidden = true;
+  before.parentNode.insertBefore(bar, before);
+  var note = "", busy = false, n = 0;
+  function api(method) {
+    return fetch((window.JP_BASE || "") + "/api/push", { method: method, headers: { "x-jp-key": window.JP_KEY || "" }, credentials: "same-origin" })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); });
+  }
+  function draw() {
+    bar.hidden = !n && !note;
+    bar.textContent = "";
+    if (n) { var b = document.createElement("button"); b.type = "button"; b.disabled = busy; b.textContent = busy ? "Pushing\u2026" : "Push queue now (" + n + ")"; b.onclick = push; bar.appendChild(b); }
+    if (note) { var p = document.createElement("p"); p.textContent = note; bar.appendChild(p); }
+  }
+  function check() { api("GET").then(function (j) { n = j.queued || 0; draw(); }).catch(function () {}); }
+  function push() {
+    busy = true; note = ""; draw();
+    api("POST").then(function (j) { note = "Sent " + j.sent + ". It takes 6 a run; results show after the next app refresh."; })
+      .catch(function (e) { note = e.message; })
+      .then(function () { busy = false; draw(); });
+  }
+  setTimeout(check, 1500); setInterval(check, 20000);
+  document.addEventListener("click", function () { setTimeout(check, 1500); });
+})();

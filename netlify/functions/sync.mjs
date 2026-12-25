@@ -6,6 +6,7 @@
 //   The refresh run rebuilds the app from it. It can't open the repo, so the app carries its code (scripts/build.mjs packs it).
 import { json, syncAuthed, readState, writeState, files, OK_ID } from "../lib/jp.mjs";
 import { unwrap } from "../lib/unwrap.mjs";
+import { dropSettled } from "../lib/push.mjs";
 import pack from "../../.bundle/src.mjs";
 
 export const config = { path: ["/api/sync", "/api/sync/ack", "/api/sync/src"] };
@@ -33,6 +34,7 @@ export default async req => {
   const named = incoming.filter(r => r.data.company).length;
   if (incoming.length > 20 && named < incoming.length * 0.9) return json({ error: `Refused: only ${named} of ${incoming.length} roles have a company.` }, 409);
 
+  dropSettled(state.outbox, incoming);
   const next = {};
   for (const r of incoming) next[r.id] = state.outbox[r.id] ? { ...r.data, ...state.outbox[r.id].patch } : r.data;
   const added = incoming.filter(r => !state.roles[r.id]).length;
