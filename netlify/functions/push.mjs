@@ -3,7 +3,7 @@
 // POST /api/push  -> { sent } | { error }          app key
 // The task's own trigger token lives in the site's settings (APPLY_FIRE_TOKEN) and never reaches the app.
 import { json, authed, withCors, env, readState, writeState } from "../lib/jp.mjs";
-import { queuedRoles } from "../lib/push.mjs";
+import { queuedRoles, nextSend } from "../lib/push.mjs";
 
 export const config = { path: "/api/push" };
 
@@ -20,7 +20,7 @@ export default withCors(async req => {
     if (req.method === "GET") return json({ ready: !!token, queued: queued.length, lastAt });
     if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
     if (!queued.length) return json({ error: "Nothing is queued." }, 409);
-    if (!token) return json({ error: "Not set up yet. It needs its one-time key." }, 409);
+    if (!token) return json({ error: `Got it. ${queued.length > 6 ? "The first 6 send" : "These send"} by themselves at ${nextSend()}.` }, 409);
     if (lastAt && Date.now() - Date.parse(lastAt) < GAP) return json({ error: "Already pushed. Give it 10 minutes." }, 429);
     state.config.push = { at: new Date().toISOString() };
     await writeState(state);

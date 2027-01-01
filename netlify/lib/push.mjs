@@ -13,3 +13,12 @@ export function dropSettled(outbox, incoming) {
     if (!Object.keys(o.patch).length) delete outbox[r.id];
   }
 }
+
+// When the queue goes out by itself: the apply run is at :02 of these Pacific hours, and it only sees
+// taps carried over by the app refresh 15 minutes before it.
+const RUNS = [8, 11, 14, 17, 20, 23];
+export function nextSend(now = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(now).map(x => [x.type, Number(x.value)]));
+  const h = RUNS.find(h => (h - 1) * 60 + 47 > p.hour * 60 + p.minute) ?? RUNS[0];
+  return `${h % 12 || 12}:02${h < 12 ? "am" : "pm"} PT`;
+}
